@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plumcat — Bold brands. Clean landings.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE   Plumcat studio site, built 1:1 from the Figma "Desktop - 1" frame (1440 artboard).
+  IDEA    Grainy fabric poster; Rive cat silhouette masks a video (showreel later).
+  PICTURE Hero cat, centred; four service tags orbit it; client logos land one by one.
+  COLOUR  Ink #15151b, paper #f2f2f7, section grey #e6e6e6, accent #5b19ff, cat #801cff.
+  TYPE    Power Grotesk (headline; Archivo Expanded as fallback), JetBrains Mono, Space Grotesk (wordmark).
+*/
+:root{
+  color-scheme:light;
+  --ink:#15151b; --paper:#f2f2f7; --grey:#e6e6e6; --muted:#6e6e7a;
+  --accent:#5b19ff; --btn-hover:#5c5c69;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --display:"Power Grotesk","Power Grotesk Trial","Archivo",system-ui,sans-serif;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --gutter:clamp(20px,3.7vw,53px);       /* nav side padding: 53px @1440 */
+  --frame:clamp(20px,10.55vw,152px);     /* section side padding: 152px @1440 */
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{display:block}
+a{color:inherit}
+
+/* ---------- NAV (absolute over hero, sibling of hero — not inside it) ---------- */
+.nav{position:absolute;inset:0 0 auto 0;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;
+  /* content capped at 1800px (incl. side padding), centred on wider screens */
+  padding:47px max(var(--gutter),calc(50% - 900px + var(--gutter)))}
+.brand{display:flex;align-items:center;gap:10.7px;text-decoration:none}
+.brand img{width:33px;height:33px}
+.brand span{font:600 21px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:var(--ink)}
+
+/* Contact button — component with default / hover / pressed variants */
+.btn{display:inline-flex;align-items:center;justify-content:center;width:92.25px;height:28px;padding:7px 9px;border-radius:4px;
+  background:var(--ink);color:var(--paper);font:400 14px/1 var(--mono);text-decoration:none;
+  transition:background-color .2s ease-out,transform .12s ease-out}
+.btn:hover{background:var(--btn-hover)}
+.btn:active{background:var(--accent);transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn-icon{display:none;width:14px;height:14px;flex:none}
+
+/* ---------- HERO (100% viewport) ---------- */
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
+  min-height:max(100vh,640px);min-height:max(100svh,640px);
+  padding:clamp(110px,18.9vh,170px) var(--gutter) 50px;overflow:clip;
+  background:#d9d9d9 url("assets/hero-fur-poster.jpg") center/cover no-repeat}
+/* looping fur video behind all hero content */
+.hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+.hero>*:not(.hero-bg){position:relative;z-index:1}
+.headline{position:relative;z-index:1;margin:0;text-align:center;color:var(--ink);
+  font-family:var(--display);font-weight:700;font-stretch:125%;
+  font-size:67.5px;line-height:1;letter-spacing:0;filter:url(#hgrain)}
+.headline span{display:block;white-space:nowrap}
+
+/* "Frame 11": headline + mid travel together; hero spaces it and clients evenly */
+.hero-main{width:100%;display:flex;flex-direction:column;align-items:center}
+.mid{width:100%;display:flex;justify-content:center;margin-top:-5px;padding-bottom:15px}
+.stage{position:relative;width:min(762px,100%);height:331px}
+.cat{position:absolute;z-index:3;left:50%;top:-20px;width:280px;height:343px;margin-left:-140px}
+.cat video,.cat img{width:100%;height:100%}
+/* Rive layers: hidden source canvas (the animated silhouette) + visible composite (video inside the silhouette) */
+.rive-layer{position:absolute;left:0;top:0;pointer-events:none;max-width:none}
+#rive-src{opacity:0}
+#cat-out{display:none}
+.cat.rive-on #cat-out{display:block}
+.cat.rive-on video{opacity:0}
+/* test: video masked by the cat silhouette (later: Rive canvas as the mask) */
+.cat{--cat-mask:url("data:image/svg+xml,%3Csvg width=%22280%22 height=%22343%22 viewBox=%220 0 280 343%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E %3Cpath d=%22M184.512 312.195C172.272 319.46 160.603 327.34 148.2 333.99C138.947 338.951 129.219 342.509 118.643 342.936C103.641 343.537 89.9871 339.969 78.9073 329.107C77.1718 327.407 75.6903 325.51 74.6356 323.359C73.8014 321.659 72.5788 320.622 70.9056 319.868C66.3174 317.803 61.7052 315.777 57.8889 312.344C51.0187 306.164 46.4161 298.351 45.3853 289.405C43.9326 276.825 37.4698 266.995 30.6283 257.132C23.5087 246.871 17.6692 236.028 15.1474 223.625C13.3879 214.967 13.7474 206.281 14.5865 197.585C15.2289 190.905 16.1686 184.255 16.6816 177.571C16.9069 174.651 16.7583 171.592 16.1398 168.735C14.2844 160.111 16.0343 152.049 19.4192 144.193C21.0013 140.524 22.6074 136.841 24.5299 133.35C26.51 129.749 26.6442 126.297 24.995 122.599C21.2889 114.268 17.7028 105.884 14.6536 97.2886C6.99702 75.6995 2.06364 53.5391 0.409591 30.6583C0.16508 27.3018 -0.0218996 23.9597 0.00207209 20.5984C0.0500155 14.2168 3.40605 11.3693 9.74897 12.5746C16.6241 13.8855 22.9574 16.8098 29.353 19.5276C46.3202 26.74 62.386 35.5994 77.7327 45.7985C82.0572 48.67 86.492 51.3782 90.9363 54.0673C94.5081 56.2281 98.2765 56.7995 102.424 55.6375C109.184 53.7407 115.953 51.7816 122.943 50.8836C134.704 49.3759 146.508 49.1742 158.33 49.9329C165.584 50.3987 172.805 51.1814 179.972 52.3626C181.645 52.6363 182.412 51.6135 183.314 50.5571C194.12 37.8466 205.852 26.0773 219.367 16.248C226.99 10.7019 234.906 5.6071 243.66 1.87607C253.728 -2.41677 259.745 0.858084 264.012 9.65025C268.207 18.284 270.269 27.5659 272.119 36.9151C275.308 53.0301 275.782 69.2891 274.934 85.6346C274.67 90.6717 273.433 95.2863 269.43 98.7244C267.009 100.804 265.642 103.67 263.969 106.258C263.969 106.258 263.408 107.387 262.953 108.573C260.33 115.368 277.499 162.44 279.718 188.221C282.235 217.522 267.157 241.31 263.398 247.749C256.542 259.5 247.448 269.266 236.823 277.723C227.426 285.199 217.656 292.128 207.511 298.519C200.012 303.24 192.279 307.59 184.503 312.2M171.75 221.834C183.903 218.559 193.358 211.745 199.241 200.437C202.357 194.449 204.442 188.077 205.157 181.33C205.468 178.392 205.022 177.868 202.304 178.142C199.298 178.444 196.311 178.992 193.334 179.559C178.956 182.276 165.484 187.145 153.944 196.48C145.707 203.145 139.68 211.486 135.5 221.2C134.867 222.669 134.656 223.841 136.871 223.952C148.444 224.523 159.984 224.576 171.75 221.839M44.647 215.26C52.1309 220.859 60.9333 221.853 69.8029 222.977C70.5987 210.103 46.6079 180.941 33.1214 177.902C32.3159 178.536 32.5221 179.477 32.3974 180.322C31.8557 183.986 31.9564 187.669 32.4502 191.304C33.7111 200.562 36.7363 208.984 44.647 215.26Z%22 fill=%22%23000%22/%3E %3C/svg%3E")}
+.cat video{display:block;object-fit:cover;background:#5b19ff;image-rendering:pixelated;
+  -webkit-mask:var(--cat-mask) center/100% 100% no-repeat;
+          mask:var(--cat-mask) center/100% 100% no-repeat}
+.tag{position:absolute;margin:0;width:102px;display:flex;gap:10.3px;align-items:flex-start;
+  font:500 12.4px/1.2 var(--mono);letter-spacing:.015em;color:var(--ink)}
+.tag svg{flex:none;width:13.5px;height:13.5px;margin-top:3px}
+.tag span{white-space:nowrap}
+.tag.tl{left:0;top:97px}
+.tag.tr{left:84.38%;top:97px}
+.tag.bl{left:6.43%;top:269.35px}
+.tag.br{left:76.51%;top:269.35px}
+
+.clients{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.clients p{margin:0;font:400 12px/1.2 var(--mono);letter-spacing:.015em}
+.clients .tagline{color:var(--accent)}
+.logos{display:flex;align-items:flex-start;gap:50px;list-style:none;margin:0;padding:0}
+.logos li{display:flex}
+
+/* logos land one after another (JS adds .in when the row becomes visible) */
+.js .logos li{opacity:0;transform:translateY(14px)}
+.js .logos.in li{opacity:1;transform:none;transition:opacity 1s var(--ease-out),transform 1s var(--ease-out);transition-delay:calc(var(--i)*260ms + 150ms)}
+
+/* ---------- CASE SECTION (placeholder content, own animations) ---------- */
+.case{background:var(--grey);min-height:716px;padding:108px var(--frame) 120px;overflow:clip}
+.case-grid{max-width:1136px;margin:0 auto;display:grid;grid-template-columns:minmax(0,459fr) minmax(0,556fr);column-gap:clamp(40px,8.4vw,121px);align-items:start}
+.case-text{display:flex;flex-direction:column}
+.eyebrow{margin:0 0 8px;font:400 12px/1 var(--mono);color:var(--muted)}
+.case h2{margin:0 0 14px;padding:10px 20px;background:var(--ink);color:var(--paper);
+  font:700 clamp(24px,2.15vw,31px)/1.2 var(--mono);letter-spacing:-.01em;text-wrap:balance}
+.case h2 span{display:block}
+.case-body{margin:0;font-size:16px;line-height:1.5;max-width:62ch}
+.case-media{position:relative;margin:0;border-radius:15px;overflow:hidden;aspect-ratio:556/360;background:#efece6}
+.case-media img{width:100%;height:100%;object-fit:cover;transform:translate3d(0,var(--py,0px),0) scale(1.06)}
+
+/* reveal choreography */
+.js .case .eyebrow,.js .case-body{opacity:0;transform:translateY(16px)}
+.js .case h2{clip-path:inset(0 100% 0 0)}
+.js .case h2 span{opacity:0;transform:translateY(8px)}
+.js .case-media{clip-path:inset(14% 10% 14% 10% round 15px)}
+.js .case-media img{scale:1.18}
+.js .case.in .eyebrow{opacity:1;transform:none;transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
+.js .case.in h2{clip-path:inset(0 0 0 0);transition:clip-path .9s var(--ease-out) .12s}
+.js .case.in h2 span{opacity:1;transform:none;transition:opacity .7s var(--ease-out) .55s,transform .7s var(--ease-out) .55s}
+.js .case.in .case-body{opacity:1;transform:none;transition:opacity .9s var(--ease-out) .7s,transform .9s var(--ease-out) .7s}
+.js .case.in .case-media{clip-path:inset(0 0 0 0 round 15px);transition:clip-path 1.3s var(--ease-out) .25s}
+.js .case.in .case-media img{scale:1;transition:scale 1.6s var(--ease-out) .25s}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:900px){
+  .case{min-height:0;padding:80px var(--frame) 88px}
+  .case-grid{grid-template-columns:minmax(0,1fr);row-gap:40px;max-width:640px}
+}
+@media (max-width:760px){
+  .nav{padding:24px 20px}
+  /* Button mobile variant: icon only, 32x28; pressed = accent (same as desktop) */
+  .btn{width:auto;position:relative}
+  .btn::after{content:"";position:absolute;inset:-8px}  /* 48x44 touch target, visual stays 32x28 */
+  .btn-label{display:none}
+  .btn-icon{display:block}
+  .brand span{font-size:19px}
+  .hero{min-height:100svh;padding:132px 20px 40px;gap:28px;justify-content:flex-start}
+  .headline{font-size:min(8.6vw,48px)}
+  .mid{padding:0;margin-top:24px}
+  .stage{height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px;width:min(420px,100%);align-content:start}
+  .cat{position:relative;grid-column:1/-1;left:auto;top:-10px;margin:0 auto -6px;width:min(220px,58vw);height:auto;aspect-ratio:280/343}
+  .tag{position:static;width:auto}
+  .tag{justify-self:center;width:max-content;min-width:120px}
+  .clients{margin-top:auto}
+  .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:18px 40px}
+  .clients .tagline{max-width:30ch;line-height:1.4}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .logos li,.js .case .eyebrow,.js .case-body,.js .case h2,.js .case h2 span,.js .case-media,.js .case-media img{opacity:1;transform:none;clip-path:none;scale:1;transition:none}
+  .cat{will-change:auto}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Plumcat — home">
+    <img src="assets/logo-mark.svg" width="33" height="33" alt="">
+    <span>PLUMCAT</span>
+  </a>
+  <!-- TODO: podmień href na docelowy adres kontaktu -->
+  <a class="btn" href="#contact" aria-label="Contact"><span class="btn-label">Contact</span><svg class="btn-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.8333 4.08333L7.58854 7.42408C7.41056 7.52745 7.20841 7.5819 7.00258 7.5819C6.79676 7.5819 6.5946 7.52745 6.41663 7.42408L1.16663 4.08333M2.33329 2.33333H11.6666C12.311 2.33333 12.8333 2.85566 12.8333 3.49999V10.5C12.8333 11.1443 12.311 11.6667 11.6666 11.6667H2.33329C1.68896 11.6667 1.16663 11.1443 1.16663 10.5V3.49999C1.16663 2.85566 1.68896 2.33333 2.33329 2.33333Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <video class="hero-bg" id="hero-bg" src="assets/hero-fur.mp4" poster="assets/hero-fur-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="hero-main">
+    <h1 class="headline" id="hero-title"><span>Bold brands.</span><span>Clean landings.</span></h1>
+
+    <div class="mid">
+      <div class="stage">
+        <!-- Placeholder: tu wejdzie canvas Rive (maska) + showreel -->
+        <div class="cat" id="cat" aria-hidden="true"><video id="cat-video" src="assets/cat-dither.mp4" poster="assets/cat-dither-poster.png" width="280" height="343" autoplay muted loop playsinline preload="auto"></video><canvas id="rive-src" class="rive-layer" width="890" height="501"></canvas><canvas id="cat-out" class="rive-layer"></canvas></div>
+        <p class="tag tl"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#pix"/></svg><span>Motion<br>Identities</span></p>
+        <p class="tag tr"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#pix"/></svg><span>Motion-first<br>Campaigns</span></p>
+        <p class="tag bl"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#pix"/></svg><span>Brand<br>Systems</span></p>
+        <p class="tag br"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#pix"/></svg><span>Interactive<br>Experiences</span></p>
+      </div>
+    </div>
+    </div>
+
+    <div class="clients">
+      <p>CHOICE OF</p>
+      <ul class="logos" id="logos" aria-label="Clients">
+        <li style="--i:0"><img src="assets/deepgram.svg" width="111.4" height="21.3" alt="Deepgram"></li>
+        <li style="--i:1"><img src="assets/redis.svg" width="67" height="21.3" alt="Redis"></li>
+        <li style="--i:2"><img src="assets/vanta.svg" width="76" height="18.6" alt="Vanta"></li>
+        <li style="--i:3"><img src="assets/deel.svg" width="64.8" height="21.3" alt="Deel"></li>
+      </ul>
+      <p class="tagline">On brand. On time. From first project to long-term partnership.</p>
+    </div>
+  </section>
+
+  <section class="case" id="work" aria-labelledby="case-title">
+    <div class="case-grid">
+      <div class="case-text">
+        <p class="eyebrow">DOORM</p>
+        <h2 id="case-title"><span>A motion system built to scale across an entire product</span></h2>
+        <p class="case-body">Doorm needed motion that could grow with their product, not break it. We developed a modular animation framework — reusable components, defined timing curves, and a shared visual logic — that lets designers and engineers move fast while staying consistent. The outcome bridges aesthetics and performance: expressive enough to define a brand, disciplined enough to ship.</p>
+      </div>
+      <figure class="case-media" id="case-media">
+        <img src="assets/case-doorm@2x.jpg" width="556" height="360" alt="Doorm product screens — motion system case study" loading="lazy">
+      </figure>
+    </div>
+  </section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- headline: Figma layer blur 1.4 + monotone noise (black 25%, fine) -->
+    <filter id="hgrain" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="7" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="noiseA"/>
+      <feComponentTransfer in="noiseA" result="speck"><feFuncA type="discrete" tableValues="0 0.25"/></feComponentTransfer>
+      <feComposite in="speck" in2="soft" operator="in" result="speckIn"/>
+      <feMerge><feMergeNode in="soft"/><feMergeNode in="speckIn"/></feMerge>
+    </filter>
+    <g id="pix" fill="#5B19FF">
+      <rect x="9" y="4.5" width="4.5" height="4.5"/><rect x="0" y="4.5" width="4.5" height="4.5"/>
+      <rect x="4.5" y="9" width="4.5" height="4.5"/><rect x="9" y="0" width="4.5" height="4.5"/>
+      <rect x="4.5" y="0" width="4.5" height="4.5"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Hero videos (background + cat mask): still poster for reduced motion; pause while off-screen
+  const vids = ['hero-bg', 'cat-video'].map(id => document.getElementById(id)).filter(Boolean);
+  if (reduce) vids.forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+  else {
+    const vis = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+      }
+    });
+    vids.forEach(v => vis.observe(v));
+  }
+
+  // Reveal: logos (staggered) and case section, once each
+  const reveal = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
+  }, { threshold: 0.35 });
+  const logos = document.getElementById('logos');
+  const caseSec = document.querySelector('.case');
+  if (logos) reveal.observe(logos);
+  if (caseSec) reveal.observe(caseSec);
+
+  // Rive cat as a live mask for the video.
+  // The .riv artboard is 1920x1080; numbers below are the cat's bounds measured in artboard px:
+  //   N = neutral head (maps onto the 280x343 .cat box from Figma), U = union of all poses incl. the roar.
+  const RIVE = { src: 'assets/plumcat.riv', data: 'assets/plumcat-riv.js', wasm: 'assets/vendor/rive.wasm', lib: 'assets/vendor/rive.js', sm: 'State Machine 1',
+                 aw: 1920, ah: 1080, nx: 682, ny: 136, nw: 604, ux: 596, uy: 78, uw: 892, uh: 888,
+                 // edge look (CSS px at the 280px Figma cat; scales with the cat):
+                 band: 4.6,   // height of the horizontal steps (0 = smooth edge)
+                 soft: 3.4,   // horizontal softness of the left/right edges
+                 // dithered video: source px per dither block, and CSS px each block is drawn at (crisp, no smoothing)
+                 videoBlock: 2, blockCss: 1 };
+  const cat = document.getElementById('cat');
+  const srcC = document.getElementById('rive-src');
+  const outC = document.getElementById('cat-out');
+  const vid = document.getElementById('cat-video');
+  if (cat && srcC && outC && vid && !reduce) {
+    const load = (src) => new Promise((ok, bad) => { const el = document.createElement('script'); el.src = src; el.async = true; el.onload = ok; el.onerror = bad; document.head.appendChild(el); });
+    // Prefer the plain .riv next to the page; fall back to the base64 copy in plumcat-riv.js
+    // (used where the host cannot serve .riv files).
+    const getRiv = () => fetch(RIVE.src).then(res => { if (!res.ok) throw 0; return res.arrayBuffer(); })
+      .catch(() => load(RIVE.data).then(() => {
+        const bin = atob(window.PLUMCAT_RIV || ''); const u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        if (!u.length) throw new Error('no riv');
+        return u.buffer;
+      }));
+    Promise.all([load(RIVE.lib), getRiv()])
+      .then(([, buffer]) => { try { initRive(buffer); } catch (e) { console.warn('[plumcat] Rive init failed', e); } })
+      .catch(e => console.warn('[plumcat] Rive not loaded, showing the static mask', e));
+  }
+  function initRive(buffer) {
+    const R = window.rive; if (!R) return;
+    R.RuntimeLoader.setWasmUrl(RIVE.wasm);
+    let scale = 1, dpr = 1, r = null, running = false, visible = true;
+    const octx = outC.getContext('2d');
+    const maskC = document.createElement('canvas');               // low-res, thresholded silhouette
+    const mctx = maskC.getContext('2d', { willReadFrequently: true });
+    const rowC = document.createElement('canvas');                // same rows, full width (soft in X)
+    const rctx = rowC.getContext('2d');
+    const size = () => {
+      scale = cat.clientWidth / RIVE.nw;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = RIVE.aw * scale, h = RIVE.ah * scale;
+      for (const c of [srcC, outC]) {
+        c.style.width = w + 'px'; c.style.height = h + 'px';
+        c.style.left = (-RIVE.nx * scale) + 'px'; c.style.top = (-RIVE.ny * scale) + 'px';
+      }
+      outC.width = Math.round(w * dpr); outC.height = Math.round(h * dpr);
+      if (r) r.resizeDrawingSurfaceToCanvas(dpr);
+    };
+    size();
+    r = new R.Rive({
+      buffer, canvas: srcC, autoplay: true, stateMachines: RIVE.sm,
+      layout: new R.Layout({ fit: R.Fit.Fill, alignment: R.Alignment.TopLeft }),
+      onLoadError: (e) => console.warn('[plumcat] Rive could not read the file', e),
+      onLoad: () => { size(); cat.classList.add('rive-on'); if (!running) { running = true; requestAnimationFrame(frame); } }
+    });
+    window.plumcatRive = r;
+
+    // composite: video (cover-fit into the union rect) kept only where the Rive cat is opaque
+    function frame() {
+      if (!visible) { running = false; return; }
+      const W = outC.width, H = outC.height, k = W / RIVE.aw;
+      octx.globalCompositeOperation = 'source-over';
+      octx.clearRect(0, 0, W, H);
+      const rx = RIVE.ux * k, ry = RIVE.uy * k, rw = RIVE.uw * k, rh = RIVE.uh * k;
+      if (vid.readyState >= 2 && vid.videoWidth) {
+        const vw = vid.videoWidth, vh = vid.videoHeight;
+        if (RIVE.videoBlock > 0) {
+          // dithered video: keep blocks crisp. One block = blockCss CSS px; centre crop aligned to the block grid.
+          let per = RIVE.blockCss * dpr / RIVE.videoBlock;               // device px per source px
+          per = Math.max(per, rw / vw, rh / vh);                         // never leave the rect uncovered
+          const vb = RIVE.videoBlock;
+          const sw = Math.min(vw, Math.ceil(rw / per / vb) * vb), sh = Math.min(vh, Math.ceil(rh / per / vb) * vb);
+          const sx = Math.floor((vw - sw) / 2 / vb) * vb, sy = Math.floor((vh - sh) / 2 / vb) * vb;
+          const dw = sw * per, dh = sh * per;
+          const dx = Math.round(rx + (rw - dw) / 2), dy = Math.round(ry + (rh - dh) / 2);
+          octx.imageSmoothingEnabled = false;
+          octx.drawImage(vid, sx, sy, sw, sh, dx, dy, Math.round(dw), Math.round(dh));
+          octx.imageSmoothingEnabled = true;
+        } else {
+          const vr = vw / vh, rr = rw / rh;
+          let sw = vw, sh = vh, sx = 0, sy = 0;
+          if (vr > rr) { sw = sh * rr; sx = (vw - sw) / 2; } else { sh = sw / rr; sy = (vh - sh) / 2; }
+          octx.drawImage(vid, sx, sy, sw, sh, rx, ry, rw, rh);
+        }
+      } else { octx.fillStyle = '#5b19ff'; octx.fillRect(rx, ry, rw, rh); }
+      octx.globalCompositeOperation = 'destination-in';
+      if (RIVE.band > 0) {
+        // stepped edge: horizontal bands with sharp tops/bottoms, softly blurred left/right edges
+        const k = cat.clientWidth / 280 * dpr;                          // CSS->device px at current cat size
+        const band = Math.max(1, Math.round(RIVE.band * k));
+        const soft = Math.max(1, RIVE.soft * k);
+        const mw = Math.max(1, Math.round(W / soft)), mh = Math.ceil(H / band);
+        if (maskC.width !== mw || maskC.height !== mh) { maskC.width = mw; maskC.height = mh; }
+        if (rowC.width !== W || rowC.height !== mh) { rowC.width = W; rowC.height = mh; }
+        // 1) average the silhouette into bands, then snap each cell to in/out
+        mctx.clearRect(0, 0, mw, mh);
+        mctx.imageSmoothingEnabled = true; mctx.imageSmoothingQuality = 'high';
+        mctx.drawImage(srcC, 0, 0, mw, mh);
+        const img = mctx.getImageData(0, 0, mw, mh), d = img.data;
+        for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 127 ? 255 : 0;
+        mctx.putImageData(img, 0, 0);
+        // 2) widen to full width with smoothing -> soft left/right edges (height unchanged, so no vertical blend)
+        rctx.clearRect(0, 0, W, mh);
+        rctx.imageSmoothingEnabled = true; rctx.imageSmoothingQuality = 'high';
+        rctx.drawImage(maskC, 0, 0, W, mh);
+        // 3) stretch the bands to full height without smoothing -> crisp horizontal steps
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(rowC, 0, 0, W, mh * band);
+        octx.imageSmoothingEnabled = true;
+      } else {
+        octx.drawImage(srcC, 0, 0, W, H);
+      }
+      requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !running && cat.classList.contains('rive-on')) { running = true; requestAnimationFrame(frame); }
+    }).observe(cat);
+
+    // Rive only hears the pointer over its own canvas: forward the page pointer to it,
+    // clamped to the canvas edge, so the head follows the cursor anywhere on the page.
+    const fwd = (type, e, clampIt) => {
+      const b = srcC.getBoundingClientRect();
+      let x = e.clientX, y = e.clientY;
+      const inside = x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+      if (!inside && !clampIt) return;
+      x = Math.min(b.right - 1, Math.max(b.left + 1, x)); y = Math.min(b.bottom - 1, Math.max(b.top + 1, y));
+      srcC.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
+    };
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') fwd('mousemove', e, true); }, { passive: true });
+    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') fwd('mousedown', e, false); }, { passive: true });
+    addEventListener('pointerup', e => { if (e.pointerType === 'mouse') fwd('mouseup', e, false); }, { passive: true });
+    new ResizeObserver(size).observe(cat);
+  }
+
+  // Subtle scroll parallax on the case image
+  const media = document.getElementById('case-media');
+  const img = media && media.querySelector('img');
+  if (media && img && !reduce) {
+    let pending = false;
+    const update = () => {
+      pending = false;
+      const r = media.getBoundingClientRect();
+      const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -1..1 around centre
+      img.style.setProperty('--py', (Math.max(-1, Math.min(1, p)) * -14).toFixed(1) + 'px');
+    };
+    addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+}
+</script>
+</body>
+</html>
