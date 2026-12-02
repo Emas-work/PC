@@ -218,7 +218,7 @@ html.is-loading{overflow:hidden}
     <div class="mid">
       <div class="stage">
         <!-- Placeholder: tu wejdzie canvas Rive (maska) + showreel -->
-        <div class="cat" id="cat" aria-hidden="true"><video id="cat-video" src="assets/cat-sea.mp4" poster="assets/cat-sea-poster.png" width="280" height="343" autoplay muted loop playsinline preload="auto"></video><canvas id="rive-src" class="rive-layer" width="890" height="501"></canvas><canvas id="cat-out" class="rive-layer"></canvas></div>
+        <div class="cat" id="cat" aria-hidden="true"><video id="cat-video" src="assets/cat-fur2.mp4" poster="assets/cat-fur2-poster.png" width="280" height="343" autoplay muted loop playsinline preload="auto"></video><canvas id="rive-src" class="rive-layer" width="890" height="501"></canvas><canvas id="cat-out" class="rive-layer"></canvas></div>
         <p class="tag tl"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#pix"/></svg><span>Motion<br>Identities</span></p>
         <p class="tag tr"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#pix"/></svg><span>Motion-first<br>Campaigns</span></p>
         <p class="tag bl"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#pix"/></svg><span>Brand<br>Systems</span></p>
@@ -337,12 +337,16 @@ html.is-loading{overflow:hidden}
   // Rive cat as a live mask for the video.
   // The .riv artboard is 1920x1080; numbers below are the cat's bounds measured in artboard px:
   //   N = neutral head (maps onto the 280x343 .cat box from Figma), U = union of all poses incl. the roar,
-  //   V = rect the video is drawn into: the full artboard height, so any pose (even a bigger roar) stays covered.
+  //   V = rect the video is drawn into: U plus a margin, sized so the 216-block video fills it at 2 CSS px per block.
   const RIVE = { src: 'assets/plumcat.riv', data: 'assets/plumcat-riv.js', wasm: 'assets/vendor/rive.wasm', lib: 'assets/vendor/rive.js', sm: 'State Machine 1',
-                 aw: 1920, ah: 1080, nx: 682, ny: 136, nw: 604, ux: 596, uy: 78, uw: 892, uh: 888, vx: 420, vy: 0, vw: 1080, vh: 1080,
-                 // edge look (CSS px at the 280px Figma cat; scales with the cat):
-                 band: 4.6,   // height of the horizontal steps (0 = smooth edge)
-                 soft: 3.4,   // horizontal softness of the left/right edges
+                 aw: 1920, ah: 1080, nx: 682, ny: 136, nw: 604, ux: 596, uy: 78, uw: 892, uh: 888, vx: 576, vy: 56, vw: 932, vh: 932,
+                 // edge look = Figma "Pixelate" (Rectangle, Size 8, Stretch 12%, Average color 86%, Knockout),
+                 // converted from the 496px design cat to the 280px page cat; scales with the cat:
+                 // The Figma result steps in rows only: near-vertical edges (ear sides, cheeks) stay smooth,
+                 // diagonal/horizontal edges get crisp steps.
+                 cell: 4.52,     // row (step) height in CSS px (0 = smooth edge)
+                 soft: 4,        // horizontal blur of the row edges in CSS px (measured ~3.5-4 px on the Figma frames)
+                 average: 0.86,  // how much of each cell is its average (the rest is the original shape)
                  // dithered video: source px per dither block, and CSS px each block is drawn at (crisp, no smoothing)
                  videoBlock: 2, blockCss: 2 };
   const cat = document.getElementById('cat');
@@ -372,8 +376,11 @@ html.is-loading{overflow:hidden}
     const octx = outC.getContext('2d');
     const maskC = document.createElement('canvas');               // low-res, thresholded silhouette
     const mctx = maskC.getContext('2d', { willReadFrequently: true });
-    const rowC = document.createElement('canvas');                // same rows, full width (soft in X)
-    const rctx = rowC.getContext('2d');
+    const t4C = document.createElement('canvas'), t4 = t4C.getContext('2d');   // 4x and 2x the row grid:
+    const t2C = document.createElement('canvas'), t2 = t2C.getContext('2d');   // halving steps give clean per-row means
+    const rowC = document.createElement('canvas'), rctx = rowC.getContext('2d'); // rows widened back to full width
+    const fullC = document.createElement('canvas');               // full-size mask: average cells + a bit of the original
+    const fctx = fullC.getContext('2d');
     const size = () => {
       scale = cat.clientWidth / RIVE.nw;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -436,29 +443,43 @@ html.is-loading{overflow:hidden}
         }
       } else { octx.fillStyle = '#5b19ff'; octx.fillRect(rx, ry, rw, rh); }
       octx.globalCompositeOperation = 'destination-in';
-      if (RIVE.band > 0) {
-        // stepped edge: horizontal bands with sharp tops/bottoms, softly blurred left/right edges
+      if (RIVE.cell > 0) {
+        // Figma-like pixelate on the silhouette only (the video stays sharp):
+        // rows of RIVE.cell height, each row snapped to one crisp edge, softened slightly in X,
+        // then mixed: average * rows + (1 - average) * original shape.
         const k = cat.clientWidth / 280 * dpr;                          // CSS->device px at current cat size
-        const band = Math.max(1, Math.round(RIVE.band * k));
-        const soft = Math.max(1, RIVE.soft * k);
-        const mw = Math.max(1, Math.round(W / soft)), mh = Math.ceil(H / band);
+        const ch = Math.max(1, RIVE.cell * k), blur = RIVE.soft * k;
+        const mw = W, mh = Math.ceil(H / ch);                            // full X resolution keeps near-vertical edges smooth
         if (maskC.width !== mw || maskC.height !== mh) { maskC.width = mw; maskC.height = mh; }
+        if (t4C.width !== mw || t4C.height !== mh * 4) { t4C.width = mw; t4C.height = mh * 4; t2C.width = mw; t2C.height = mh * 2; }
         if (rowC.width !== W || rowC.height !== mh) { rowC.width = W; rowC.height = mh; }
-        // 1) average the silhouette into bands, then snap each cell to in/out
-        mctx.clearRect(0, 0, mw, mh);
-        mctx.imageSmoothingEnabled = true; mctx.imageSmoothingQuality = 'high';
-        mctx.drawImage(srcC, 0, 0, mw, mh);
+        if (fullC.width !== W || fullC.height !== H) { fullC.width = W; fullC.height = H; }
+        // 1) per-row mean (resample to 4 sub-rows per row, then halve twice = exact box average in Y)
+        for (const [c, x] of [[t4C, t4], [t2C, t2], [maskC, mctx], [rowC, rctx]]) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'low'; x.clearRect(0, 0, c.width, c.height); }
+        t4.drawImage(srcC, 0, 0, W, H / ch * 4);
+        t2.drawImage(t4C, 0, 0, mw, mh * 2);
+        mctx.drawImage(t2C, 0, 0, mw, mh);
+        // 2) snap each row to a crisp edge (majority of the row is inside -> in)
         const img = mctx.getImageData(0, 0, mw, mh), d = img.data;
         for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 127 ? 255 : 0;
         mctx.putImageData(img, 0, 0);
-        // 2) widen to full width with smoothing -> soft left/right edges (height unchanged, so no vertical blend)
-        rctx.clearRect(0, 0, W, mh);
-        rctx.imageSmoothingEnabled = true; rctx.imageSmoothingQuality = 'high';
-        rctx.drawImage(maskC, 0, 0, W, mh);
-        // 3) stretch the bands to full height without smoothing -> crisp horizontal steps
-        octx.imageSmoothingEnabled = false;
-        octx.drawImage(rowC, 0, 0, W, mh * band);
-        octx.imageSmoothingEnabled = true;
+        // 3) horizontal-only box blur: add up shifted copies (rows never blend into each other)
+        const taps = 7;
+        rctx.globalCompositeOperation = 'lighter';
+        rctx.globalAlpha = 1 / taps;
+        for (let t = 0; t < taps; t++) rctx.drawImage(maskC, (t / (taps - 1) - 0.5) * blur, 0);
+        rctx.globalAlpha = 1; rctx.globalCompositeOperation = 'source-over';
+        // 4) mix rows (stretched to full height, crisp) with a little of the original shape
+        fctx.globalCompositeOperation = 'source-over';
+        fctx.clearRect(0, 0, W, H);
+        fctx.globalCompositeOperation = 'lighter';
+        fctx.imageSmoothingEnabled = false;
+        fctx.globalAlpha = RIVE.average;
+        fctx.drawImage(rowC, 0, 0, W, mh * ch);
+        fctx.globalAlpha = 1 - RIVE.average;
+        fctx.drawImage(srcC, 0, 0, W, H);
+        fctx.globalAlpha = 1;
+        octx.drawImage(fullC, 0, 0, W, H);
       } else {
         octx.drawImage(srcC, 0, 0, W, H);
       }
