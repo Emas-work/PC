@@ -574,9 +574,9 @@ html.is-loading{overflow:hidden}
   // Cursor dither trail over the hero background (desktop pointers only)
   const FX = {
     block: 2,          // dither cell in CSS px
-    radius: 36,        // brush radius at the cursor, in CSS px (the tail tapers to 0)
+    radius: 36,        // brush radius in CSS px
     follow: 0.16,      // smoothing: how fast the trail head chases the cursor (0..1, lower = smoother)
-    life: 650,         // tail length in ms
+    life: 1000,        // how long the tail takes to dissolve, in ms
     contrast: 1.6,     // contrast of the background before dithering
     dark: '#15151B', mid: '#8A8A94', light: '#F2F2F7'   // 3-level ordered dither
   };
@@ -643,7 +643,7 @@ html.is-loading{overflow:hidden}
     size(); new ResizeObserver(size).observe(heroEl);
 
     // Smoothed trail: the head eases toward the cursor every frame; the tail is a list of past head
-    // positions, redrawn each frame with a radius and strength that shrink with age.
+    // positions, redrawn each frame at full width with a strength that fades with age (dissolves in dither).
     let target = null, head = null, pts = [], running = false;
     const dot = (x, y, r, a) => {
       if (r <= .2 || a <= 0) return;
@@ -667,7 +667,7 @@ html.is-loading{overflow:hidden}
         const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (R * .25)));
         for (let k = 0; k < steps; k++) {
           const t = k / steps, age = Math.min(1, (now - (a[2] + (b[2] - a[2]) * t)) / FX.life);
-          dot(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, R * Math.pow(1 - age, .8), 1 - age * age);
+          dot(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, R, 1 - age);
         }
       }
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskT);
