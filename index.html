@@ -574,7 +574,8 @@ html.is-loading{overflow:hidden}
   // Cursor dither trail over the hero background (desktop pointers only)
   const FX = {
     block: 2,          // dither cell in CSS px
-    radius: 36,        // brush radius in CSS px
+    radius: 48,        // brush radius in CSS px
+    soft: 0.75,        // edge softness: share of the radius that fades out (0 = hard edge, 1 = all falloff)
     follow: 0.16,      // smoothing: how fast the trail head chases the cursor (0..1, lower = smoother)
     life: 1000,        // how long the tail takes to dissolve, in ms
     contrast: 1.6,     // contrast of the background before dithering
@@ -600,12 +601,14 @@ html.is-loading{overflow:hidden}
       'void main(){',
       ' vec2 cell=floor(uv*res/blk); vec2 cuv=(cell+.5)*blk/res;',
       ' float m=texture2D(mask,cuv).a;',
-      ' float show=step(.06,m)*step(b8(cell+vec2(3.,5.)),m);',
+      ' float show=step(.04,m)*step(b8(cell+vec2(3.,5.)),m);',
       ' if(show<.5){gl_FragColor=vec4(0.);return;}',
       ' vec3 c=texture2D(img,cuv*cs+co).rgb;',
       ' float l=clamp((dot(c,vec3(.299,.587,.114))-.5)*con+.5,0.,1.);',
       ' float s=l*2.; float lv=floor(s)+step(b8(cell),fract(s));',   // 0 dark, 1 grey, 2 light
-      ' vec3 col=lv<.5?dk:(lv<1.5?md:lt); gl_FragColor=vec4(col,1.);',
+      ' vec3 col=lv<.5?dk:(lv<1.5?md:lt);',
+      ' float o=mix(.35,1.,smoothstep(.04,.7,m));',               // edge pixels are partly see-through
+      ' gl_FragColor=vec4(col*o,o);',
       '}'].join('\n');
     const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const prog = gl.createProgram();
@@ -648,7 +651,9 @@ html.is-loading{overflow:hidden}
     const dot = (x, y, r, a) => {
       if (r <= .2 || a <= 0) return;
       const g = tctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(.6, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      const c = 1 - FX.soft;                                            // solid core, then a long eased falloff
+      g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(c, 'rgba(0,0,0,' + a + ')');
+      g.addColorStop(c + (1 - c) * .5, 'rgba(0,0,0,' + (a * .35) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
       tctx.fillStyle = g; tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fill();
     };
     const frame = () => {
