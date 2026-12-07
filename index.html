@@ -49,6 +49,9 @@ a{color:inherit}
 .btn-icon{display:none;width:14px;height:14px;flex:none}
 
 /* ---------- HERO (100% viewport) ---------- */
+/* --u = 1px at the 1440x900 Figma frame; on bigger screens the hero block (headline, cat, services) scales up
+   with the viewport width, limited by its height so it always fits one screen; capped at 1.6x */
+:root{--u:clamp(1px,min(.069444vw,.11111vh),1.6px)}
 .hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
   min-height:max(100vh,640px);min-height:max(100svh,640px);
   padding:clamp(96px,12.2vh,110px) var(--gutter) 50px;overflow:clip;background:#d9d9d9}
@@ -57,14 +60,14 @@ a{color:inherit}
 .hero>*:not(.hero-bg){position:relative;z-index:1}
 .headline{position:relative;z-index:1;margin:0;text-align:center;color:var(--ink);
   font-family:var(--display);font-weight:700;font-stretch:125%;
-  font-size:67.5px;line-height:1;letter-spacing:0;filter:url(#hgrain)}
+  font-size:calc(67.5 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain)}
 .headline span{display:block;white-space:nowrap}
 
 /* headline + cat travel together; the hero spaces this block and the services row evenly */
 .hero-main{width:100%;display:flex;flex-direction:column;align-items:center}
 .mid{width:100%;display:flex;justify-content:center;margin-top:-5px;padding-bottom:15px}
-.stage{position:relative;width:min(762px,100%);height:331px}
-.cat{position:absolute;z-index:3;left:50%;top:-20px;width:280px;height:343px;margin-left:-140px}
+.stage{position:relative;width:min(calc(762 * var(--u)),100%);height:calc(331 * var(--u))}
+.cat{position:absolute;z-index:3;left:50%;top:calc(-20 * var(--u));width:calc(280 * var(--u));height:calc(343 * var(--u));margin-left:calc(-140 * var(--u))}
 .cat video,.cat img{width:100%;height:100%}
 /* Rive layers: hidden source canvas (the animated silhouette) + visible composite (video inside the silhouette) */
 .rive-layer{position:absolute;left:0;top:0;pointer-events:none;max-width:none}
@@ -78,11 +81,12 @@ a{color:inherit}
   -webkit-mask:var(--cat-mask) center/100% 100% no-repeat;
           mask:var(--cat-mask) center/100% 100% no-repeat}
 /* services: one row under the cat, separated by small accent squares */
-.services{display:flex;align-items:center;justify-content:center;gap:17px;margin:0;padding:0;list-style:none}
-.services li{font:500 12px/1.2 var(--mono);letter-spacing:.015em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-.services .sep{width:4.8px;height:4.8px;background:var(--accent);flex:none}
+.services{display:flex;align-items:center;justify-content:center;gap:calc(17 * var(--u));margin:0;padding:0;list-style:none}
+.services li{font:500 calc(12 * var(--u))/1.2 var(--mono);letter-spacing:.015em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.services .sep{width:calc(4.8 * var(--u));height:calc(4.8 * var(--u));background:var(--accent);flex:none}
 
-.clients-band{background:#cecece;min-height:267px;display:grid;place-items:center;padding:48px var(--gutter)}
+.clients-band{background:#cecece;min-height:716px;  /* same height as the Doorm section */
+  display:grid;place-items:center;padding:48px var(--gutter)}
 .clients{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 .clients p{margin:0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:var(--ink)}
 .logos{display:flex;align-items:flex-start;gap:50px;list-style:none;margin:0;padding:0}
@@ -172,6 +176,7 @@ html.is-loading{overflow:hidden}
   .stage{height:auto;display:flex;justify-content:center;width:100%}
   .cat{position:relative;left:auto;top:-10px;margin:0 auto;width:min(220px,58vw);height:auto;aspect-ratio:280/343}
   .services{flex-wrap:wrap;gap:12px 14px;max-width:330px}
+  .services li{font-size:12px}
   .services .sep{display:none}
   .clients-band{min-height:0;padding:64px 20px}
   .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:18px 40px}
