@@ -58,6 +58,8 @@ a{color:inherit}
 /* static fabric background from Figma (anchored to the bottom, as in the design) */
 .hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
 .hero>*:not(.hero-bg){position:relative;z-index:1}
+/* cursor trail: the background re-drawn as a 1-bit Bayer dither where the pointer passed */
+.hero>.hero-fx{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 .headline{position:relative;z-index:1;margin:0;text-align:center;color:var(--ink);
   font-family:var(--display);font-weight:700;font-stretch:125%;
   font-size:calc(67.5 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain)}
@@ -210,6 +212,7 @@ html.is-loading{overflow:hidden}
 <main id="top">
   <section class="hero" aria-labelledby="hero-title">
     <img class="hero-bg" id="hero-bg" src="assets/hero-bg2.jpg" width="3249" height="2327" alt="" aria-hidden="true">
+    <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
     <div class="hero-main">
     <h1 class="headline" id="hero-title"><span>Bold brands.</span><span>Clean landings.</span></h1>
 
@@ -566,6 +569,107 @@ html.is-loading{overflow:hidden}
     addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') fwd('mousedown', e, false); }, { passive: true });
     addEventListener('pointerup', e => { if (e.pointerType === 'mouse') fwd('mouseup', e, false); }, { passive: true });
     new ResizeObserver(size).observe(cat);
+  }
+
+  // Cursor dither trail over the hero background (desktop pointers only)
+  const FX = {
+    block: 3,          // dither cell in CSS px
+    radius: 120,       // trail brush radius in CSS px
+    fade: 0.045,       // how fast the trail dissolves (per frame)
+    contrast: 1.6,     // contrast of the background before dithering
+    dark: '#15151B', light: '#F2F2F7'
+  };
+  const fxC = document.getElementById('hero-fx');
+  const bgImg = document.getElementById('hero-bg');
+  const heroEl = document.querySelector('.hero');
+  if (fxC && bgImg && heroEl && matchMedia('(pointer: fine)').matches && !reduce) {
+    const startFx = () => { try { initFx(); } catch (e) { console.warn('[plumcat] dither trail off', e); } };
+    if (bgImg.complete && bgImg.naturalWidth) startFx(); else bgImg.addEventListener('load', startFx, { once: true });
+  }
+  function initFx() {
+    const gl = fxC.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl) return;
+    const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+    const fs = [
+      'precision mediump float;varying vec2 uv;',
+      'uniform sampler2D img,mask;uniform vec2 res,cs,co;uniform float blk,con;uniform vec3 dk,lt;',
+      'float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}',
+      'float b4(vec2 a){return b2(.5*a)*.25+b2(a);}',
+      'float b8(vec2 a){return b4(.5*a)*.25+b2(a);}',
+      'void main(){',
+      ' vec2 cell=floor(uv*res/blk); vec2 cuv=(cell+.5)*blk/res;',
+      ' float m=texture2D(mask,cuv).a;',
+      ' float show=step(.06,m)*step(b8(cell+vec2(3.,5.)),m);',
+      ' if(show<.5){gl_FragColor=vec4(0.);return;}',
+      ' vec3 c=texture2D(img,cuv*cs+co).rgb;',
+      ' float l=clamp((dot(c,vec3(.299,.587,.114))-.5)*con+.5,0.,1.);',
+      ' vec3 col=l>b8(cell)?lt:dk; gl_FragColor=vec4(col,1.);',
+      '}'].join('\n');
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const pl = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+    const U = n => gl.getUniformLocation(prog, n);
+    const tex = (unit, filter) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    const imgT = tex(0, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bgImg);
+    const maskT = tex(1, gl.LINEAR);
+    gl.uniform1i(U('img'), 0); gl.uniform1i(U('mask'), 1);
+    const rgb = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').substr(i, 2), 16) / 255);
+    gl.uniform3fv(U('dk'), rgb(FX.dark)); gl.uniform3fv(U('lt'), rgb(FX.light)); gl.uniform1f(U('con'), FX.contrast);
+
+    const trail = document.createElement('canvas'), tctx = trail.getContext('2d');
+    const TS = 6;                                                     // trail canvas: 1 px per 6 CSS px
+    let W = 0, H = 0, cw = 0, ch = 0, dpr = 1;
+    const size = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = heroEl.clientWidth; ch = heroEl.clientHeight;
+      W = fxC.width = Math.round(cw * dpr); H = fxC.height = Math.round(ch * dpr);
+      trail.width = Math.ceil(cw / TS); trail.height = Math.ceil(ch / TS);
+      gl.viewport(0, 0, W, H);
+      gl.uniform2f(U('res'), W, H); gl.uniform1f(U('blk'), Math.max(1, Math.round(FX.block * dpr)));
+      const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight, sc = Math.max(cw / iw, ch / ih);
+      const dw = iw * sc, dh = ih * sc;                               // object-fit: cover, centred
+      gl.uniform2f(U('cs'), cw / dw, ch / dh); gl.uniform2f(U('co'), (dw - cw) / 2 / dw, (dh - ch) / 2 / dh);
+    };
+    size(); new ResizeObserver(size).observe(heroEl);
+
+    let last = null, running = false, lastMove = 0;
+    const brush = (x, y) => {
+      const r = FX.radius / TS, g = tctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.6, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      tctx.fillStyle = g; tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fill();
+    };
+    const frame = () => {
+      tctx.globalCompositeOperation = 'destination-out';
+      tctx.fillStyle = 'rgba(0,0,0,' + FX.fade + ')'; tctx.fillRect(0, 0, trail.width, trail.height);
+      tctx.globalCompositeOperation = 'source-over';
+      const idle = performance.now() - lastMove > 2500;
+      if (idle) tctx.clearRect(0, 0, trail.width, trail.height);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskT);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trail);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (idle) { running = false; last = null; return; }
+      requestAnimationFrame(frame);
+    };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const b = heroEl.getBoundingClientRect();
+      if (e.clientY < b.top || e.clientY > b.bottom) { last = null; return; }
+      const x = (e.clientX - b.left) / TS, y = (e.clientY - b.top) / TS;
+      if (last) {                                                     // fill the gap between events
+        const dx = x - last[0], dy = y - last[1], n = Math.min(40, Math.ceil(Math.hypot(dx, dy) / (FX.radius / TS / 3)));
+        for (let i = 1; i <= n; i++) brush(last[0] + dx * i / n, last[1] + dy * i / n);
+      } else brush(x, y);
+      last = [x, y]; lastMove = performance.now();
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    }, { passive: true });
   }
 
   // Subtle scroll parallax on the case image
