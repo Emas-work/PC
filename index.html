@@ -574,8 +574,9 @@ html.is-loading{overflow:hidden}
   // Cursor dither trail over the hero background (desktop pointers only)
   const FX = {
     block: 2,          // dither cell in CSS px
-    radius: 60,        // trail brush radius in CSS px
-    fade: 0.045,       // how fast the trail dissolves (per frame)
+    radius: 36,        // brush radius at the cursor, in CSS px (the tail tapers to 0)
+    follow: 0.16,      // smoothing: how fast the trail head chases the cursor (0..1, lower = smoother)
+    life: 650,         // tail length in ms
     contrast: 1.6,     // contrast of the background before dithering
     dark: '#15151B', mid: '#8A8A94', light: '#F2F2F7'   // 3-level ordered dither
   };
@@ -641,34 +642,48 @@ html.is-loading{overflow:hidden}
     };
     size(); new ResizeObserver(size).observe(heroEl);
 
-    let last = null, running = false, lastMove = 0;
-    const brush = (x, y) => {
-      const r = FX.radius / TS, g = tctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.6, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    // Smoothed trail: the head eases toward the cursor every frame; the tail is a list of past head
+    // positions, redrawn each frame with a radius and strength that shrink with age.
+    let target = null, head = null, pts = [], running = false;
+    const dot = (x, y, r, a) => {
+      if (r <= .2 || a <= 0) return;
+      const g = tctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(.6, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
       tctx.fillStyle = g; tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fill();
     };
     const frame = () => {
-      tctx.globalCompositeOperation = 'destination-out';
-      tctx.fillStyle = 'rgba(0,0,0,' + FX.fade + ')'; tctx.fillRect(0, 0, trail.width, trail.height);
-      tctx.globalCompositeOperation = 'source-over';
-      const idle = performance.now() - lastMove > 2500;
-      if (idle) tctx.clearRect(0, 0, trail.width, trail.height);
+      const now = performance.now();
+      if (target) {
+        if (!head) head = target.slice();
+        head[0] += (target[0] - head[0]) * FX.follow; head[1] += (target[1] - head[1]) * FX.follow;
+        const p = pts[pts.length - 1];
+        if (!p || Math.hypot(head[0] - p[0], head[1] - p[1]) > .15) pts.push([head[0], head[1], now]);
+      }
+      while (pts.length && now - pts[0][2] > FX.life) pts.shift();
+      tctx.clearRect(0, 0, trail.width, trail.height);
+      const R = FX.radius / TS;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[i + 1] || a;
+        const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (R * .25)));
+        for (let k = 0; k < steps; k++) {
+          const t = k / steps, age = Math.min(1, (now - (a[2] + (b[2] - a[2]) * t)) / FX.life);
+          dot(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, R * Math.pow(1 - age, .8), 1 - age * age);
+        }
+      }
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskT);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trail);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (idle) { running = false; last = null; return; }
+      const settled = !target || (head && Math.hypot(target[0] - head[0], target[1] - head[1]) < .1);
+      if (!pts.length && settled) { running = false; head = target ? head : null; return; }
       requestAnimationFrame(frame);
     };
+    let idleT = 0;
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       const b = heroEl.getBoundingClientRect();
-      if (e.clientY < b.top || e.clientY > b.bottom) { last = null; return; }
-      const x = (e.clientX - b.left) / TS, y = (e.clientY - b.top) / TS;
-      if (last) {                                                     // fill the gap between events
-        const dx = x - last[0], dy = y - last[1], n = Math.min(40, Math.ceil(Math.hypot(dx, dy) / (FX.radius / TS / 3)));
-        for (let i = 1; i <= n; i++) brush(last[0] + dx * i / n, last[1] + dy * i / n);
-      } else brush(x, y);
-      last = [x, y]; lastMove = performance.now();
+      if (e.clientY < b.top || e.clientY > b.bottom) { target = null; head = null; return; }
+      target = [(e.clientX - b.left) / TS, (e.clientY - b.top) / TS];
+      clearTimeout(idleT); idleT = setTimeout(() => { target = null; head = null; }, 1200);   // stop feeding when the mouse rests
       if (!running) { running = true; requestAnimationFrame(frame); }
     }, { passive: true });
   }
