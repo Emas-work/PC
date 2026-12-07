@@ -347,6 +347,9 @@ html.is-loading{overflow:hidden}
                  cell: 4.52,     // row (step) height in CSS px (0 = smooth edge)
                  soft: 4,        // horizontal blur of the row edges in CSS px (measured ~3.5-4 px on the Figma frames)
                  average: 0.86,  // how much of each cell is its average (the rest is the original shape)
+                 // Details drawn in green in Rive (#1CFF00: eyes, open mouth) stay sharp, on top of the pixelated mask:
+                 details: 'hole',          // 'fill' = paint them in detailColor, 'hole' = sharp cut-outs, 'off' = ignore
+                 detailColor: '#EAE4FF',
                  // dithered video: source px per dither block, and CSS px each block is drawn at (crisp, no smoothing)
                  videoBlock: 2, blockCss: 2 };
   const cat = document.getElementById('cat');
@@ -380,6 +383,10 @@ html.is-loading{overflow:hidden}
     const t2C = document.createElement('canvas'), t2 = t2C.getContext('2d');   // halving steps give clean per-row means
     const rowC = document.createElement('canvas'), rctx = rowC.getContext('2d'); // rows widened back to full width
     const fullC = document.createElement('canvas');               // full-size mask: average cells + a bit of the original
+    const details = makeDetailLayer();                            // WebGL pass: green parts of the Rive frame -> sharp layer
+    // While only the eyes are visible they are filled with video; the moment the head appears
+    // (Rive enters the Roar state) eyes and mouth switch to the sharp light detail.
+    let detailTarget = 0, detailMix = 0;
     const fctx = fullC.getContext('2d');
     const size = () => {
       scale = cat.clientWidth / RIVE.nw;
@@ -405,9 +412,12 @@ html.is-loading{overflow:hidden}
         onReveal(() => {
           // texts follow the intro: the roar state lasts ~2 s and Rive fires "RoarUnblock" at its end.
           // Start the texts 0.5 s before that; RoarUnblock and a 4 s cap are the fallbacks.
-          r.on(R.EventType.StateChange, e => { if (Array.isArray(e.data) && e.data.includes('Roar')) setTimeout(showText, 1490); });
-          r.on(R.EventType.RiveEvent, e => { if (e.data && e.data.name === 'RoarUnblock') showText(); });
+          r.on(R.EventType.StateChange, e => {
+            if (Array.isArray(e.data) && e.data.includes('Roar')) { detailTarget = 1; detailMix = 1; setTimeout(showText, 1490); }
+          });
+          r.on(R.EventType.RiveEvent, e => { if (e.data && e.data.name === 'RoarUnblock') { showText(); detailTarget = 1; } });
           setTimeout(showText, 4000);
+          setTimeout(() => { detailTarget = 1; }, 4500);               // fallback if the event never comes
           r.play(RIVE.sm);
         });
       }
@@ -483,7 +493,55 @@ html.is-loading{overflow:hidden}
       } else {
         octx.drawImage(srcC, 0, 0, W, H);
       }
+      // sharp details (eyes, mouth) on top of the pixelated cat
+      detailMix += (detailTarget - detailMix) * 0.15;                 // ~250 ms ease into the light eyes
+      if (details && RIVE.details !== 'off' && detailMix > 0.005) {
+        const dc = details.render(srcC, W, H);
+        if (dc) {
+          octx.globalCompositeOperation = RIVE.details === 'hole' ? 'destination-out' : 'source-over';
+          octx.globalAlpha = Math.min(1, detailMix);
+          octx.drawImage(dc, 0, 0, W, H);
+          octx.globalAlpha = 1;
+          octx.globalCompositeOperation = 'source-over';
+        }
+      }
       requestAnimationFrame(frame);
+    }
+
+    // Small WebGL helper: keeps the pixels where green dominates red (the Rive "detail" colour),
+    // with anti-aliased edges, painted in RIVE.detailColor. Returns null if WebGL is unavailable.
+    function makeDetailLayer() {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true, antialias: false });
+      if (!gl) return null;
+      const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+      const fs = 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform vec3 col;' +
+        'void main(){vec4 c=texture2D(t,uv);float g=smoothstep(.15,.6,c.g-c.r);float a=c.a*g;gl_FragColor=vec4(col*a,a);}';
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+      gl.useProgram(prog);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      const hex = RIVE.detailColor.replace('#', ''), rgb = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16) / 255);
+      gl.uniform3fv(gl.getUniformLocation(prog, 'col'), rgb);
+      gl.uniform1i(gl.getUniformLocation(prog, 't'), 0);
+      return {
+        render(source, w, h) {
+          if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+          gl.viewport(0, 0, w, h);
+          try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); } catch (e) { return null; }
+          gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          return c;
+        }
+      };
     }
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
