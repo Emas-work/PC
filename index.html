@@ -594,14 +594,15 @@ html.is-loading{overflow:hidden}
     const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
     const fs = [
       'precision mediump float;varying vec2 uv;',
-      'uniform sampler2D img,mask;uniform vec2 res,cs,co;uniform float blk,con;uniform vec3 dk,md,lt;',
+      'uniform sampler2D img,mask,str;uniform vec2 res,cs,co;uniform float blk,con;uniform vec3 dk,md,lt;',
       'float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}',
       'float b4(vec2 a){return b2(.5*a)*.25+b2(a);}',
       'float b8(vec2 a){return b4(.5*a)*.25+b2(a);}',
       'void main(){',
       ' vec2 cell=floor(uv*res/blk); vec2 cuv=(cell+.5)*blk/res;',
       ' float m=texture2D(mask,cuv).a;',
-      ' float show=step(.04,m)*step(b8(cell+vec2(3.,5.)),m);',
+      ' float st=texture2D(str,cuv).r;',                              // age: fades evenly across the width
+      ' float show=step(.04,m)*step(b8(cell+vec2(3.,5.)),m)*step(.02,st)*step(b8(cell+vec2(6.,1.)),st);',
       ' if(show<.5){gl_FragColor=vec4(0.);return;}',
       ' vec3 c=texture2D(img,cuv*cs+co).rgb;',
       ' float l=clamp((dot(c,vec3(.299,.587,.114))-.5)*con+.5,0.,1.);',
@@ -625,18 +626,20 @@ html.is-loading{overflow:hidden}
     const imgT = tex(0, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bgImg);
     const maskT = tex(1, gl.LINEAR);
-    gl.uniform1i(U('img'), 0); gl.uniform1i(U('mask'), 1);
+    const strT = tex(2, gl.LINEAR);
+    gl.uniform1i(U('img'), 0); gl.uniform1i(U('mask'), 1); gl.uniform1i(U('str'), 2);
     const rgb = h => [0, 2, 4].map(i => parseInt(h.replace('#', '').substr(i, 2), 16) / 255);
     gl.uniform3fv(U('dk'), rgb(FX.dark)); gl.uniform3fv(U('md'), rgb(FX.mid)); gl.uniform3fv(U('lt'), rgb(FX.light)); gl.uniform1f(U('con'), FX.contrast);
 
-    const trail = document.createElement('canvas'), tctx = trail.getContext('2d');
+    const trail = document.createElement('canvas'), tctx = trail.getContext('2d');   // shape of the trail (constant edge)
+    const strC = document.createElement('canvas'), sctx = strC.getContext('2d');      // age of the trail (max per pixel)
     const TS = 6;                                                     // trail canvas: 1 px per 6 CSS px
     let W = 0, H = 0, cw = 0, ch = 0, dpr = 1;
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       cw = heroEl.clientWidth; ch = heroEl.clientHeight;
       W = fxC.width = Math.round(cw * dpr); H = fxC.height = Math.round(ch * dpr);
-      trail.width = Math.ceil(cw / TS); trail.height = Math.ceil(ch / TS);
+      trail.width = strC.width = Math.ceil(cw / TS); trail.height = strC.height = Math.ceil(ch / TS);
       gl.viewport(0, 0, W, H);
       gl.uniform2f(U('res'), W, H); gl.uniform1f(U('blk'), Math.max(1, Math.round(FX.block * dpr)));
       const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight, sc = Math.max(cw / iw, ch / ih);
@@ -650,11 +653,15 @@ html.is-loading{overflow:hidden}
     let target = null, head = null, pts = [], running = false;
     const dot = (x, y, r, a) => {
       if (r <= .2 || a <= 0) return;
+      // shape: same soft edge whatever the age
       const g = tctx.createRadialGradient(x, y, 0, x, y, r);
       const c = 1 - FX.soft;                                            // solid core, then a long eased falloff
-      g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(c, 'rgba(0,0,0,' + a + ')');
-      g.addColorStop(c + (1 - c) * .5, 'rgba(0,0,0,' + (a * .35) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(c, 'rgba(0,0,0,1)');
+      g.addColorStop(c + (1 - c) * .5, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       tctx.fillStyle = g; tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fill();
+      // age: full-width disc, brightness = strength; 'lighten' keeps the newest (max) value
+      const v = Math.round(a * 255);
+      sctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; sctx.beginPath(); sctx.arc(x, y, r, 0, Math.PI * 2); sctx.fill();
     };
     const frame = () => {
       const now = performance.now();
@@ -666,6 +673,8 @@ html.is-loading{overflow:hidden}
       }
       while (pts.length && now - pts[0][2] > FX.life) pts.shift();
       tctx.clearRect(0, 0, trail.width, trail.height);
+      sctx.globalCompositeOperation = 'source-over'; sctx.fillStyle = '#000'; sctx.fillRect(0, 0, strC.width, strC.height);
+      sctx.globalCompositeOperation = 'lighten';
       const R = FX.radius / TS;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[i + 1] || a;
@@ -677,6 +686,8 @@ html.is-loading{overflow:hidden}
       }
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskT);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trail);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, strT);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, strC);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       const settled = !target || (head && Math.hypot(target[0] - head[0], target[1] - head[1]) < .1);
       if (!pts.length && settled) { running = false; head = target ? head : null; return; }
