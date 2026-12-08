@@ -579,15 +579,18 @@ html.is-loading{overflow:hidden}
     // When the pointer leaves the window (or the window loses focus) the head eases back to the
     // neutral pose: the forwarded pointer glides to the centre of the artboard. The glide crosses the
     // head, so the hover input is held off — otherwise the HoverOn state would enlarge the cat.
-    let lastPt = null, homeRaf = 0;
+    // 'Number 1' is Rive's "pointer is active" flag: 0 = idle pose, 1 = follow the pointer. It is set once by
+    // a pointer listener, so after the return glide (which parks it at 0) we put it back ourselves.
+    let lastPt = null, homeRaf = 0, homed = null;
+    const smInput = name => (r && r.stateMachineInputs(RIVE.sm) || []).find(i => i.name === name);
     const stopHome = () => { if (homeRaf) { cancelAnimationFrame(homeRaf); homeRaf = 0; } };
     const goHome = () => {
       stopHome();
       const b = srcC.getBoundingClientRect();
       const tx = b.left + b.width / 2, ty = b.top + b.height / 2;
       const from = lastPt || [tx, ty], t0 = performance.now(), dur = 900;
-      const ins = r.stateMachineInputs(RIVE.sm) || [];
-      const hover = ins.find(i => i.name === 'isHover?'), zone = ins.find(i => i.name === 'Number 1');
+      const hover = smInput('isHover?'), zone = smInput('Number 1');
+      if (zone && homed === null) homed = zone.value;                               // remember the follow flag
       const step = now => {
         const k = Math.min(1, (now - t0) / dur);
         const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;           // ease-in-out (Rive adds its own lag)
@@ -603,6 +606,11 @@ html.is-loading{overflow:hidden}
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       stopHome(); lastPt = [e.clientX, e.clientY];
+      if (homed !== null) {                                                         // pointer is back: follow again
+        const zone = smInput('Number 1');
+        if (zone) zone.value = homed || 1;
+        homed = null;
+      }
       fwd('mousemove', e, true);
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', goHome);
