@@ -258,14 +258,13 @@ html.is-loading{overflow:hidden}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <!-- headline: Figma layer blur 1.4 + monotone noise (black 25%, fine) -->
+    <!-- headline: monotone noise (black 25%, fine); no blur -->
     <filter id="hgrain" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="soft"/>
       <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="7" result="noise"/>
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="noiseA"/>
       <feComponentTransfer in="noiseA" result="speck"><feFuncA type="discrete" tableValues="0 0.25"/></feComponentTransfer>
-      <feComposite in="speck" in2="soft" operator="in" result="speckIn"/>
-      <feMerge><feMergeNode in="soft"/><feMergeNode in="speckIn"/></feMerge>
+      <feComposite in="speck" in2="SourceGraphic" operator="in" result="speckIn"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="speckIn"/></feMerge>
     </filter>
     <g id="pix" fill="#5B19FF">
       <rect x="9" y="4.5" width="4.5" height="4.5"/><rect x="0" y="4.5" width="4.5" height="4.5"/>
