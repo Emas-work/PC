@@ -576,7 +576,32 @@ html.is-loading{overflow:hidden}
       x = Math.min(b.right - 1, Math.max(b.left + 1, x)); y = Math.min(b.bottom - 1, Math.max(b.top + 1, y));
       srcC.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
     };
-    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') fwd('mousemove', e, true); }, { passive: true });
+    // When the pointer leaves the window (or the window loses focus) the head eases back to the
+    // neutral pose: the forwarded pointer glides to the centre of the artboard.
+    let lastPt = null, homeRaf = 0;
+    const stopHome = () => { if (homeRaf) { cancelAnimationFrame(homeRaf); homeRaf = 0; } };
+    const goHome = () => {
+      stopHome();
+      const b = srcC.getBoundingClientRect();
+      const tx = b.left + b.width / 2, ty = b.top + b.height / 2;
+      const from = lastPt || [tx, ty], t0 = performance.now(), dur = 700;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);        // ease-out
+        const x = from[0] + (tx - from[0]) * e, y = from[1] + (ty - from[1]) * e;
+        srcC.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }));
+        lastPt = [x, y];
+        homeRaf = k < 1 ? requestAnimationFrame(step) : 0;
+      };
+      homeRaf = requestAnimationFrame(step);
+    };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      stopHome(); lastPt = [e.clientX, e.clientY];
+      fwd('mousemove', e, true);
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', goHome);
+    document.addEventListener('mouseout', e => { if (!e.relatedTarget) goHome(); });
+    addEventListener('blur', goHome);
     addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') fwd('mousedown', e, false); }, { passive: true });
     addEventListener('pointerup', e => { if (e.pointerType === 'mouse') fwd('mouseup', e, false); }, { passive: true });
     new ResizeObserver(size).observe(cat);
