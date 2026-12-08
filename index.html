@@ -57,7 +57,16 @@ a{color:inherit}
   padding:clamp(96px,12.2vh,110px) var(--gutter) 50px;overflow:clip;background:#d9d9d9}
 /* static fabric background from Figma (anchored to the bottom, as in the design) */
 .hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
-.hero>*:not(.hero-bg){position:relative;z-index:1}
+.hero>*:not(.hero-bg):not(.hero-grain){position:relative;z-index:1}
+/* subtle animated film grain over the photo (under the content) */
+.hero-grain{position:absolute;inset:-100%;z-index:0;pointer-events:none;
+  background:url("assets/grain.png") repeat;background-size:256px 256px;
+  mix-blend-mode:overlay;opacity:.22;animation:grain 1s steps(1,end) infinite}
+@keyframes grain{
+  0%{transform:translate(0,0)}10%{transform:translate(-5%,-7%)}20%{transform:translate(-12%,4%)}
+  30%{transform:translate(6%,-11%)}40%{transform:translate(-3%,13%)}50%{transform:translate(-14%,-3%)}
+  60%{transform:translate(11%,6%)}70%{transform:translate(3%,-14%)}80%{transform:translate(-9%,9%)}
+  90%{transform:translate(13%,-5%)}100%{transform:translate(0,0)}}
 .headline{position:relative;z-index:1;margin:0;text-align:center;color:var(--ink);
   font-family:var(--display);font-weight:700;font-stretch:125%;
   font-size:calc(67.5 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain)}
@@ -186,6 +195,7 @@ html.is-loading{overflow:hidden}
   .js .hero .headline,.js .services>li,.js .clients>p,
   .js .logos li,.js .case .eyebrow,.js .case-body,.js .case h2,.js .case h2 span,.js .case-media,.js .case-media img{opacity:1;transform:none;clip-path:none;scale:1;transition:none}
   .cat{will-change:auto}
+  .hero-grain{animation:none}
   .px8 i{animation:none}
   .px8 .b{transform:translate(calc(var(--sx) * .5 * var(--u)),calc(var(--sy) * .5 * var(--u)))}
   .px8 .a{transform:translate(calc(var(--sx) * 1.5 * var(--u)),calc(var(--sy) * 1.5 * var(--u)))}
@@ -210,6 +220,7 @@ html.is-loading{overflow:hidden}
 <main id="top">
   <section class="hero" aria-labelledby="hero-title">
     <img class="hero-bg" id="hero-bg" src="assets/hero-bg2.jpg" width="3249" height="2327" alt="" aria-hidden="true">
+    <div class="hero-grain" aria-hidden="true"></div>
     <div class="hero-main">
     <h1 class="headline" id="hero-title"><span>Bold brands.</span><span>Clean landings.</span></h1>
 
