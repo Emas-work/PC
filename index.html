@@ -51,7 +51,7 @@ a{color:inherit}
   30%{transform:translate(6%,-11%)}40%{transform:translate(-3%,13%)}50%{transform:translate(-14%,-3%)}
   60%{transform:translate(11%,6%)}70%{transform:translate(3%,-14%)}80%{transform:translate(-9%,9%)}
   90%{transform:translate(13%,-5%)}100%{transform:translate(0,0)}}
-#cats{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;pointer-events:none}
+#cats,#ticks{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;pointer-events:none}
 /* fallback without WebGL: fade the lower part of the ring with a mask */
 #cats.flat{-webkit-mask:linear-gradient(#000 45%,rgba(0,0,0,.3) 75%,transparent 95%);mask:linear-gradient(#000 45%,rgba(0,0,0,.3) 75%,transparent 95%)}
 .topcat{position:absolute;z-index:2;left:0;top:0;width:0;height:auto;pointer-events:none;max-width:none}
@@ -78,7 +78,7 @@ a{color:inherit}
 .cta:active{background:var(--accent-press);transform:translateY(1px)}
 .cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* services: two rows, centred on a column of small squares */
-.labels{position:absolute;left:0;right:0;bottom:calc(35 * var(--u));display:grid;grid-template-columns:auto 5px auto;
+.labels{position:absolute;left:0;right:0;bottom:calc(35 * var(--u));display:grid;grid-template-columns:1fr 5px 1fr;
   justify-content:center;align-items:center;column-gap:15px;row-gap:11px;margin:0;padding:0;list-style:none;
   font:500 15px/1.2 var(--mono);letter-spacing:.015em;color:var(--ink);white-space:nowrap}
 .labels li:nth-child(3n+1){text-align:right}
@@ -86,8 +86,8 @@ a{color:inherit}
 .ring-slot{display:none}
 
 /* intro: the ring comes first, then the words (JS adds .ready, then .text-in) */
-.js #cats,.js .topcat{opacity:0}
-.js .stage.ready #cats,.js .stage.ready .topcat{opacity:1;transition:opacity 1.1s var(--ease-out)}
+.js #cats,.js #ticks,.js .topcat{opacity:0}
+.js .stage.ready #cats,.js .stage.ready #ticks,.js .stage.ready .topcat{opacity:1;transition:opacity 1.1s var(--ease-out)}
 .js .headline,.js .cta,.js .labels li{opacity:0;transform:translateY(12px)}
 .js .stage.text-in .headline,.js .stage.text-in .cta,.js .stage.text-in .labels li{opacity:1;transform:none;
   transition:opacity .9s var(--ease-out),transform .9s var(--ease-out),background-color .2s ease-out}
@@ -108,11 +108,11 @@ a{color:inherit}
 
 /* ---------- CONTACT ---------- */
 /* contact + footer = one screen: the CTA brings the contact section to the very top */
-.last{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#fff}
+.last{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#d7d7d7}
 /* text column as tall as the form: the email sits under the paragraph, level with SEND */
-.contact{flex:1 0 auto;background:#fff;padding:170px var(--edge) 40px;display:grid;grid-template-columns:463.5px 522px;justify-content:space-between;align-content:start;align-items:stretch;column-gap:48px;row-gap:56px;scroll-margin-top:0}
+.contact{flex:1 0 auto;background:#d7d7d7;padding:170px var(--edge) 40px;display:grid;grid-template-columns:463.5px 522px;justify-content:space-between;align-content:start;align-items:stretch;column-gap:48px;row-gap:56px;scroll-margin-top:0}
 .contact-intro{width:463.5px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
-.eyebrow{margin:0 0 8px;font:400 12px/1 var(--mono);color:var(--muted);opacity:.8}
+.eyebrow{margin:0 0 8px;font:400 12px/1 var(--mono);color:#5f5f6c}
 .contact h2{margin:0 0 16px;font:700 31px/1.2 var(--mono);letter-spacing:-.01em}
 .contact-body{margin:0;font-size:15px;line-height:1.5}
 .mail{align-self:flex-start;margin-top:auto;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:11px 12px;border:1px solid var(--ink);border-radius:26px;
@@ -122,10 +122,10 @@ a{color:inherit}
 .form{width:522px;display:flex;flex-direction:column;align-items:flex-end;gap:27px}
 .fields{width:100%;display:grid;grid-template-columns:1fr 1fr;column-gap:32px;row-gap:27px}
 .field{position:relative;display:block;width:100%}
-.field input,.field textarea{display:block;width:100%;margin:0;padding:0 0 8px;border:0;border-bottom:1px solid #b5b5c0;border-radius:0;background:transparent;
+.field input,.field textarea{display:block;width:100%;margin:0;padding:0 0 8px;border:0;border-bottom:1px solid #9d9daa;border-radius:0;background:transparent;
   font:400 15px/1.5 var(--mono);color:var(--ink);outline:none;transition:border-color .2s}
 .field textarea{height:131px;resize:none}
-.field ::placeholder{color:var(--muted);opacity:1}
+.field ::placeholder{color:#62626f;opacity:1}   /* readable on the #d7d7d7 grey */
 .field input:focus,.field textarea:focus{border-bottom-color:var(--accent)}
 .field.err input,.field.err textarea{border-bottom-color:#d6334a}
 .field .msg{position:absolute;left:0;top:100%;margin-top:4px;font-size:11px;line-height:1.2;color:#d6334a}
@@ -142,7 +142,7 @@ a{color:inherit}
 .status.ok{color:var(--ink)}.status.bad{color:#d6334a}
 
 /* ---------- FOOTER ---------- */
-.footer{background:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:60px max(34px,calc(50% - 900px + 34px)) 0}
+.footer{background:#d7d7d7;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:60px max(34px,calc(50% - 900px + 34px)) 0}
 .footer p{margin:0 0 16.4px;font:400 15px/1.2 var(--mono);letter-spacing:.015em;white-space:nowrap}
 .footer p:last-child{text-align:right}
 .foot-cat{width:76px;height:52px;image-rendering:pixelated}
@@ -203,7 +203,7 @@ html.is-loading{overflow:hidden}
   .fields{grid-template-columns:1fr;row-gap:24px}
 }
 @media (prefers-reduced-motion:reduce){
-  .js #cats,.js .topcat,.js .headline,.js .cta,.js .labels li,.js .clients>p,.js .logos li{opacity:1;transform:none;transition:none}
+  .js #cats,.js #ticks,.js .topcat,.js .headline,.js .cta,.js .labels li,.js .clients>p,.js .logos li{opacity:1;transform:none;transition:none}
   .hero-grain{animation:none}
   .px8 i{animation:none}
   .px8 .b{transform:translate(calc(var(--sx) * .5 * var(--u)),calc(var(--sy) * .5 * var(--u)))}
@@ -222,6 +222,7 @@ html.is-loading{overflow:hidden}
     <img class="hero-bg" id="hero-bg" src="assets/hero-bg4.jpg" srcset="assets/hero-bg4-1x.jpg 1440w, assets/hero-bg4.jpg 2880w" sizes="100vw" width="2880" height="1800" alt="" aria-hidden="true">
     <div class="hero-grain" aria-hidden="true"></div>
     <canvas id="cats" aria-hidden="true"></canvas>
+    <canvas id="ticks" aria-hidden="true"></canvas>
     <!-- the cat on top stays in place and steps through its 12 frames with the ring (TOP_FRAMES) -->
     <img class="topcat" id="topcat" src="assets/cat-top-07.webp" width="600" height="401" alt="" aria-hidden="true">
     <div class="grip" id="grip" tabindex="0" role="slider" aria-label="Cat wheel: drag to spin, arrow keys speed it up, space brakes" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0" aria-valuetext="0 rpm"></div>
@@ -235,11 +236,11 @@ html.is-loading{overflow:hidden}
 
     <div class="frame" id="frame">
       <div class="ring-slot" aria-hidden="true"></div>
-      <h1 class="headline" id="hero-title"><span>Bold brands</span><span>Clean landings</span></h1>
+      <h1 class="headline" id="hero-title"><span>Bold brands.</span><span>Clean landings.</span></h1>
       <a class="cta" href="#contact">Take the leap</a>
       <ul class="labels" aria-label="Services">
-        <li style="--i:0">Brand Systems</li><li class="sep" aria-hidden="true" style="--i:1"></li><li style="--i:2">Motion Identities</li>
-        <li style="--i:3">Interactive Experiences</li><li class="sep" aria-hidden="true" style="--i:4"></li><li style="--i:5">Motion-first Campaigns</li>
+        <li style="--i:0">Motion Identities</li><li class="sep" aria-hidden="true" style="--i:1"></li><li style="--i:2">Brand Systems</li>
+        <li style="--i:3">Crafted × AI Campaigns</li><li class="sep" aria-hidden="true" style="--i:4"></li><li style="--i:5">Interactive Experiences</li>
       </ul>
     </div>
   </section>
@@ -319,8 +320,9 @@ const CFG = {
   px: 7,                // pixel size at the 1440 frame
   chroma: .03,          // Figma "Lens distortion": aberration .03, distortion 0; only on the lower part of the ring (none at the top), up to 3x towards the bottom
   amount: 0,
-  scrollMax: 6.5,       // rad/s at full scroll speed
-  scrollReach: .45, scrollCurve: .7, accel: 7, friction: .45, maxOmega: 60
+  turns: 2.5,           // full turns of the ring over the pinned scroll
+  follow: 7,            // how fast the ring catches up with the scroll (1/s): smooths mouse-wheel notches
+  friction: .8, maxOmega: 60   // a throw by hand slows down at this rate
 };
 /* the cat on top: frame-by-frame jump (12 frames, same cycle as the ring), one frame per ring step (tape) */
 const TOP_FRAMES = Array.from({length: 12}, (_, i) => `assets/cat-top-${String(i + 1).padStart(2, '0')}.webp`);
@@ -328,7 +330,7 @@ const COL = {cat: '#15151b', far: '#6e6e78', eye: '#b4b4bd'};
 const TAU = Math.PI * 2;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
-const stage = $('#stage'), track = $('#top'), cv = $('#cats'), frameEl = $('#frame'), topcat = $('#topcat'), grip = $('#grip');
+const stage = $('#stage'), track = $('#top'), cv = $('#cats'), tk = $('#ticks'), frameEl = $('#frame'), topcat = $('#topcat'), grip = $('#grip');
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* ======================================================================
@@ -453,6 +455,7 @@ function layout() {
   Object.assign(topcat.style, {width: tw + 'px', left: (cx - tw * .518) + 'px', top: (cy - R - th * .481) + 'px'});
   Object.assign(grip.style, {left: (cx - R * 1.1) + 'px', top: (cy - R * 1.12) + 'px', width: R * 2.2 + 'px', height: R * 2.2 + 'px'});
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  tk.width = cv.width; tk.height = cv.height;
   if (gl) glResize();
   laidOut = true;
 }
@@ -506,7 +509,9 @@ vec2 L(vec2 p,vec4 c,float k){vec2 d=p-c.xy;vec2 n=d/c.z;float d2=dot(n,n);retur
 void main(){
   vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
   vec4 c=p.x<split?c1:c2;
-  float ch=(1.+abs(amount))*chroma*3.*smoothstep(aby.x,aby.y,p.y);
+  float ramp=smoothstep(aby.x,aby.y,p.y);
+  if(ramp<=0.){gl_FragColor=S(L(p,c,amount));return;}
+  float ch=(1.+abs(amount))*chroma*3.*ramp;
   vec4 acc=vec4(0.);float ws=0.;
   for(int i=0;i<8;i++){
     float fi=float(i)/7.-.5;float w=1.-abs(fi*2.);ws+=w;
@@ -616,32 +621,29 @@ function passAb(resLow, c1, c2) {
 }
 
 /* ======================================================================
-   Spinning: scroll sets the speed, the ring can be grabbed and thrown; strobe = cats stay put, frames step
+   Spinning: the ring turns with the scroll (smoothed, so a mouse wheel's notches become one glide),
+   and can be grabbed and thrown. Strobe: the cats stay put and step through their frames;
+   the markers every 4 cats really turn, so the motion reads even when the frames step slowly.
    ====================================================================== */
-/* after a reload the browser restores the scroll position: the ring waits for the visitor's own scrolling */
-let armed = false;
-const arm = () => { armed = true; };
-['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, arm, {passive: true, once: true}));
-addEventListener('scroll', () => { if (performance.now() > 2500) arm(); }, {passive: true});
-let theta = 0, omega = 0, dragging = false, lastA = 0, samples = [], lastKey = null, topIdx = -1;
+let thetaS = null, thetaU = 0, theta = 0, omega = 0, dragging = false, lastA = 0, samples = [], lastKey = null, topIdx = -1;
 const local = e => { const r = stage.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
 const angleAt = e => { const p = local(e); return Math.atan2(p.y - cy, p.x - cx); };
 const wrap = d => d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d;
 function onRing(e) {
   if (e.target.closest && e.target.closest('a,button,input,textarea,label')) return false;
   const p = local(e), d = Math.hypot(p.x - cx, p.y - cy);
-  return Math.abs(d - R) < R * .2 && p.y < cy - R * .3;
+  return Math.abs(d - R) < R * .22 && p.y < cy - R * .3;
 }
 stage.addEventListener('pointerdown', e => {
   if (e.button > 0 || !onRing(e)) return;
-  dragging = true; omega = 0; lastA = angleAt(e); samples = [{t: performance.now(), th: theta}];
+  dragging = true; omega = 0; lastA = angleAt(e); samples = [{t: performance.now(), th: thetaU}];
   stage.setPointerCapture(e.pointerId); stage.classList.add('dragging');
   if (e.pointerType === 'mouse') e.preventDefault();
 });
 stage.addEventListener('pointermove', e => {
   if (!dragging) { if (e.pointerType === 'mouse') stage.classList.toggle('grabbable', onRing(e)); return; }
-  const a = angleAt(e); theta += wrap(a - lastA); lastA = a;
-  const t = performance.now(); samples.push({t, th: theta});
+  const a = angleAt(e); thetaU += wrap(a - lastA); lastA = a;
+  const t = performance.now(); samples.push({t, th: thetaU});
   while (samples.length > 2 && t - samples[0].t > 100) samples.shift();
 });
 const release = () => {
@@ -661,36 +663,68 @@ grip.addEventListener('keydown', e => {
   e.preventDefault();
 });
 
-/* top cat: steps one frame per ring step (tape); a single picture for now */
+/* top cat: steps one frame per ring step (tape) */
 function setTop(base) {
   const n = TOP_FRAMES.length; if (n < 2) return;
   const i = (((base + CFG.N / 2) % n) + n) % n;    // with 12 frames: at rest the top cat shows frame 07 (in the air), like the ring
   if (i !== topIdx) { topIdx = i; topcat.src = TOP_FRAMES[i]; }
 }
 
-let last = performance.now(), visible = true, rpmShown = -1, prevTheta = 0, failed = false;
+/* markers: one every 4 cats, between them, just outside the ring; same fade and blur as the cats */
+const tctx = tk.getContext('2d');
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const fadeAt = y => { const f = mobile ? [cy - .6 * R, cy - .3 * R, cy - .05 * R] : [cy - .6 * R, cy - .15 * R, cy + .14 * R];
+  return (1 - .55 * ss(f[0], f[1], y)) * (1 - ss(f[1], f[2], y)); };
+const blurAt = y => 6 * ss(cy - .6 * R, cy - .18 * R, y) + 11 * ss(cy - .18 * R, cy + .2 * R, y);
+function drawTicks(th) {
+  tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, tk.width, tk.height);
+  tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const a = TAU / M, rr = R * 1.13, L = 27 * k, Wd = 15 * k;
+  tctx.fillStyle = COL.cat;
+  for (let i = 0; i < M / 4; i++) {
+    const ang = (2 + 4 * i) * a + th, x = cx + rr * Math.sin(ang), y = cy - rr * Math.cos(ang);
+    let f = fadeAt(y);
+    if (mobile) f *= ss(0, W * .14, x) * ss(W, W * .86, x);
+    if (f < .01 || x < -L || x > W + L) continue;
+    const b = blurAt(y);
+    tctx.filter = b > .3 ? `blur(${b.toFixed(1)}px)` : 'none';
+    tctx.globalAlpha = f;
+    tctx.save(); tctx.translate(x, y); tctx.rotate(ang);
+    tctx.beginPath();
+    if (tctx.roundRect) tctx.roundRect(-Wd / 2, -L / 2, Wd, L, Wd / 2); else tctx.rect(-Wd / 2, -L / 2, Wd, L);
+    tctx.fill(); tctx.restore();
+  }
+  tctx.filter = 'none'; tctx.globalAlpha = 1;
+}
+
+let last = performance.now(), visible = true, rpmShown = -1, prevTheta = 0, lastTicks = null, failed = false;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (!laidOut) layout();
   if (!visible || !laidOut) return;
   try {
+    /* scroll -> angle: the whole pinned stretch turns the ring CFG.turns times (and it keeps turning while the hero leaves) */
     const tr = track.getBoundingClientRect(), span = Math.max(1, tr.height - innerHeight);
-    const prog = Math.min(1, Math.max(0, -tr.top / span));
-    const target = (reduce || !armed) ? 0 : CFG.scrollMax * Math.pow(Math.min(1, prog / CFG.scrollReach), CFG.scrollCurve);
+    const target = reduce ? 0 : Math.max(0, -tr.top) / span * CFG.turns * TAU;
+    if (thetaS === null) thetaS = target;                // after a reload: start where the page is, no spin
+    thetaS += (target - thetaS) * (1 - Math.exp(-CFG.follow * dt));
     if (!dragging) {
-      theta += omega * dt;
-      const rate = Math.abs(target) > Math.abs(omega) ? CFG.accel : CFG.friction;
-      omega = target + (omega - target) * Math.exp(-rate * dt);
-      if (Math.abs(omega) < .02 && target === 0) omega = 0;
+      thetaU += omega * dt;
+      omega *= Math.exp(-CFG.friction * dt);
+      if (Math.abs(omega) < .02) omega = 0;
     }
+    theta = thetaS + thetaU;
     const delta = theta - prevTheta; prevTheta = theta;
-    const key = Math.round(theta / (TAU / M));
+    /* strobe in quarter steps: in-between poses keep slow turns from looking stuck */
+    const q = 4, key = Math.round(theta / (TAU / M) * q);
     if (needDraw || key !== lastKey) {
-      needDraw = false; lastKey = key;
-      render(key); setTop(key);
+      lastKey = key;
+      render(key / q); setTop(Math.round(key / q));
     }
-    const rpm = Math.round(Math.abs(dragging ? delta / Math.max(dt, .001) : omega) * 60 / TAU);
+    if (needDraw || lastTicks === null || Math.abs(theta - lastTicks) > 1e-4) { lastTicks = theta; drawTicks(theta); }
+    needDraw = false;
+    const rpm = Math.round(Math.abs(delta / Math.max(dt, .001)) * 60 / TAU);
     if (rpm !== rpmShown) { rpmShown = rpm; grip.setAttribute('aria-valuenow', rpm); grip.setAttribute('aria-valuetext', rpm + ' rpm'); }
   } catch (e) { needDraw = true; if (!failed) { failed = true; console.warn('[plumcat] frame not drawn', e); } }
 }
