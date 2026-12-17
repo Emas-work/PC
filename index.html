@@ -4,65 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plumcat — Bold brands. Clean landings.</title>
+<meta name="description" content="Plumcat is a motion design studio: motion identities, brand systems, motion-first campaigns and interactive experiences.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <style>
 /*
-  VOICE   Plumcat studio site, built 1:1 from the Figma "Desktop - 1" frame (1440 artboard).
-  IDEA    Grainy fabric poster; Rive cat silhouette masks a video (showreel later).
-  PICTURE Hero cat, centred; four service tags orbit it; client logos land one by one.
-  COLOUR  Ink #15151b, paper #f2f2f7, section grey #e6e6e6, accent #5b19ff, cat #801cff.
+  VOICE   Plumcat studio site, built from the Figma "website" frame (1440 artboard).
+  IDEA    A phenakistiscope without the disc: a ring of pixel cats you scroll or grab to spin; they come alive.
+  PICTURE Fabric photo + live grain; a ring of leaping pixel cats around the headline, the purple cat on top.
+  COLOUR  Ink #15151b, white, grey #7e7e8e, accent #5b19ff.
   TYPE    Power Grotesk (headline; Archivo Expanded as fallback), JetBrains Mono, Space Grotesk (wordmark).
 */
 :root{
   color-scheme:light;
-  --ink:#15151b; --paper:#f2f2f7; --grey:#e6e6e6; --muted:#6e6e7a;
-  --accent:#5b19ff; --btn-hover:#5c5c69;
+  --ink:#15151b; --paper:#f2f2f7; --muted:#7e7e8e; --accent:#5b19ff; --accent-hover:#4a0fe6;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --display:"Power Grotesk","Power Grotesk Trial","Archivo",system-ui,sans-serif;
   --ease-out:cubic-bezier(.16,1,.3,1);
-  --gutter:clamp(20px,3.7vw,53px);       /* nav side padding: 53px @1440 */
-  --frame:clamp(20px,10.55vw,152px);     /* section side padding: 152px @1440 */
+  /* --u = 1px at the 1440x900 Figma frame; the hero grows with the screen (limited by its height), up to 1.6x */
+  --u:clamp(1px,min(.069444vw,.11111vh),1.6px);
+  --edge:max(40px,calc(50% - 900px + 40px));    /* 40px side padding, content capped at 1800px */
 }
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img,svg{display:block}
-/* cursor: #5B19FF circle, 14px = half the Contact button height; hotspot in the centre */
+a{color:inherit}
+/* cursor: #5B19FF circle, 14px; hotspot in the centre */
 @media (pointer:fine){
   html,html *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='7' fill='%235B19FF'/%3E%3C/svg%3E") 7 7,auto}
+  .stage.grabbable,.stage.grabbable *{cursor:grab!important}
+  .stage.dragging,.stage.dragging *{cursor:grabbing!important}
 }
-a{color:inherit}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-/* ---------- NAV (absolute over hero, sibling of hero — not inside it) ---------- */
-.nav{position:absolute;inset:0 0 auto 0;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;
-  /* content capped at 1800px (incl. side padding), centred on wider screens */
-  padding:47px max(var(--gutter),calc(50% - 900px + var(--gutter)))}
-.brand{display:flex;align-items:center;gap:10.7px;text-decoration:none}
-.brand img{width:33px;height:33px}
-.brand span{font:600 21px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:var(--ink)}
-
-/* Contact button — component with default / hover / pressed variants */
-.btn{display:inline-flex;align-items:center;justify-content:center;width:92.25px;height:28px;padding:7px 9px;border-radius:4px;
-  background:var(--ink);color:var(--paper);font:400 14px/1 var(--mono);text-decoration:none;
-  transition:background-color .2s ease-out,transform .12s ease-out}
-.btn:hover{background:var(--btn-hover)}
-.btn:active{background:var(--accent);transform:translateY(1px)}
-.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.btn-icon{display:none;width:14px;height:14px;flex:none}
-
-/* ---------- HERO (100% viewport) ---------- */
-/* --u = 1px at the 1440x900 Figma frame; on bigger screens the hero block (headline, cat, services) scales up
-   with the viewport width, limited by its height so it always fits one screen; capped at 1.6x */
-:root{--u:clamp(1px,min(.069444vw,.11111vh),1.6px)}
-.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
-  min-height:max(100vh,640px);min-height:max(100svh,640px);
-  padding:clamp(96px,12.2vh,110px) var(--gutter) 50px;overflow:clip;background:#d9d9d9}
-/* static fabric background from Figma (anchored to the bottom, as in the design) */
-.hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
-.hero>*:not(.hero-bg):not(.hero-grain){position:relative;z-index:1}
-/* subtle animated film grain over the photo (under the content) */
+/* ---------- HERO: pinned for a while, scrolling spins the ring ---------- */
+.track{--pin:1.3;position:relative;height:calc(100vh + var(--pin) * 100vh);height:calc(100svh + var(--pin) * 100svh)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#d9d9d9;touch-action:pan-y pinch-zoom}
+.hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center top;pointer-events:none}
 .hero-grain{position:absolute;inset:-100%;z-index:0;pointer-events:none;
   background:url("assets/grain.png") repeat;background-size:256px 256px;
   mix-blend-mode:overlay;opacity:.22;animation:grain 1s steps(1,end) infinite}
@@ -71,95 +52,112 @@ a{color:inherit}
   30%{transform:translate(6%,-11%)}40%{transform:translate(-3%,13%)}50%{transform:translate(-14%,-3%)}
   60%{transform:translate(11%,6%)}70%{transform:translate(3%,-14%)}80%{transform:translate(-9%,9%)}
   90%{transform:translate(13%,-5%)}100%{transform:translate(0,0)}}
-.headline{position:relative;z-index:1;margin:0;text-align:center;color:var(--ink);
-  font-family:var(--display);font-weight:700;font-stretch:125%;
-  font-size:calc(67.5 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain)}
+#cats{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;pointer-events:none}
+/* fallback without WebGL: fade the lower part of the ring with a mask */
+#cats.flat{-webkit-mask:linear-gradient(#000 45%,rgba(0,0,0,.3) 75%,transparent 95%);mask:linear-gradient(#000 45%,rgba(0,0,0,.3) 75%,transparent 95%)}
+.topcat{position:absolute;z-index:2;left:0;top:0;width:0;height:auto;pointer-events:none;max-width:none}
+.grip{position:absolute;z-index:2;left:0;top:0;border-radius:50%;pointer-events:none;outline:none}
+.grip:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+
+.nav{position:absolute;inset:0 0 auto 0;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;padding:40px var(--edge)}
+.brand{display:flex;align-items:center;gap:10.7px;text-decoration:none}
+.brand img{width:33px;height:33px}
+.brand span{font:600 21px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:var(--ink)}
+.brand:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+/* the 1440x900 Figma frame, scaled by --u and centred in the screen */
+.frame{position:absolute;z-index:3;left:50%;top:50%;width:calc(1440 * var(--u));height:calc(900 * var(--u));translate:-50% -50%;pointer-events:none}
+.frame>*{pointer-events:auto}
+.headline{position:absolute;left:0;right:0;top:calc(392 * var(--u));margin:0;text-align:center;color:var(--ink);
+  font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none}
 .headline span{display:block;white-space:nowrap}
+.cta{position:absolute;left:50%;top:calc(514 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
+  padding:calc(10 * var(--u)) calc(15 * var(--u));border-radius:calc(4 * var(--u));background:var(--accent);color:#fff;
+  font:400 calc(15 * var(--u))/1 var(--mono);text-decoration:none;white-space:nowrap;
+  transition:background-color .2s ease-out,transform .12s ease-out}
+.cta:hover{background:var(--accent-hover)}
+.cta:active{transform:translateY(1px)}
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* services: two rows, centred on a column of small squares */
+.labels{position:absolute;left:0;right:0;top:calc(818 * var(--u));display:grid;grid-template-columns:auto calc(5 * var(--u)) auto;
+  justify-content:center;align-items:center;column-gap:calc(15 * var(--u));row-gap:calc(11 * var(--u));margin:0;padding:0;list-style:none;
+  font:500 calc(15 * var(--u))/1.2 var(--mono);letter-spacing:.015em;color:var(--ink);white-space:nowrap}
+.labels li:nth-child(3n+1){text-align:right}
+.labels .sep{width:calc(5 * var(--u));height:calc(5 * var(--u));background:var(--ink)}
+.ring-slot{display:none}
 
-/* headline + cat travel together; the hero spaces this block and the services row evenly */
-.hero-main{width:100%;display:flex;flex-direction:column;align-items:center}
-.mid{width:100%;display:flex;justify-content:center;margin-top:-5px;padding-bottom:15px}
-.stage{position:relative;width:min(calc(762 * var(--u)),100%);height:calc(331 * var(--u))}
-.cat{position:absolute;z-index:3;left:50%;top:calc(-20 * var(--u));width:calc(280 * var(--u));height:calc(343 * var(--u));margin-left:calc(-140 * var(--u))}
-.cat video,.cat img{width:100%;height:100%}
-/* Rive layers: hidden source canvas (the animated silhouette) + visible composite (video inside the silhouette) */
-.rive-layer{position:absolute;left:0;top:0;pointer-events:none;max-width:none}
-#rive-src{opacity:0}
-#cat-out{display:none}
-.cat.rive-on #cat-out{display:block}
-.cat.rive-on video{opacity:0}
-/* test: video masked by the cat silhouette (later: Rive canvas as the mask) */
-.cat{--cat-mask:url("data:image/svg+xml,%3Csvg width=%22280%22 height=%22343%22 viewBox=%220 0 280 343%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E %3Cpath d=%22M184.512 312.195C172.272 319.46 160.603 327.34 148.2 333.99C138.947 338.951 129.219 342.509 118.643 342.936C103.641 343.537 89.9871 339.969 78.9073 329.107C77.1718 327.407 75.6903 325.51 74.6356 323.359C73.8014 321.659 72.5788 320.622 70.9056 319.868C66.3174 317.803 61.7052 315.777 57.8889 312.344C51.0187 306.164 46.4161 298.351 45.3853 289.405C43.9326 276.825 37.4698 266.995 30.6283 257.132C23.5087 246.871 17.6692 236.028 15.1474 223.625C13.3879 214.967 13.7474 206.281 14.5865 197.585C15.2289 190.905 16.1686 184.255 16.6816 177.571C16.9069 174.651 16.7583 171.592 16.1398 168.735C14.2844 160.111 16.0343 152.049 19.4192 144.193C21.0013 140.524 22.6074 136.841 24.5299 133.35C26.51 129.749 26.6442 126.297 24.995 122.599C21.2889 114.268 17.7028 105.884 14.6536 97.2886C6.99702 75.6995 2.06364 53.5391 0.409591 30.6583C0.16508 27.3018 -0.0218996 23.9597 0.00207209 20.5984C0.0500155 14.2168 3.40605 11.3693 9.74897 12.5746C16.6241 13.8855 22.9574 16.8098 29.353 19.5276C46.3202 26.74 62.386 35.5994 77.7327 45.7985C82.0572 48.67 86.492 51.3782 90.9363 54.0673C94.5081 56.2281 98.2765 56.7995 102.424 55.6375C109.184 53.7407 115.953 51.7816 122.943 50.8836C134.704 49.3759 146.508 49.1742 158.33 49.9329C165.584 50.3987 172.805 51.1814 179.972 52.3626C181.645 52.6363 182.412 51.6135 183.314 50.5571C194.12 37.8466 205.852 26.0773 219.367 16.248C226.99 10.7019 234.906 5.6071 243.66 1.87607C253.728 -2.41677 259.745 0.858084 264.012 9.65025C268.207 18.284 270.269 27.5659 272.119 36.9151C275.308 53.0301 275.782 69.2891 274.934 85.6346C274.67 90.6717 273.433 95.2863 269.43 98.7244C267.009 100.804 265.642 103.67 263.969 106.258C263.969 106.258 263.408 107.387 262.953 108.573C260.33 115.368 277.499 162.44 279.718 188.221C282.235 217.522 267.157 241.31 263.398 247.749C256.542 259.5 247.448 269.266 236.823 277.723C227.426 285.199 217.656 292.128 207.511 298.519C200.012 303.24 192.279 307.59 184.503 312.2M171.75 221.834C183.903 218.559 193.358 211.745 199.241 200.437C202.357 194.449 204.442 188.077 205.157 181.33C205.468 178.392 205.022 177.868 202.304 178.142C199.298 178.444 196.311 178.992 193.334 179.559C178.956 182.276 165.484 187.145 153.944 196.48C145.707 203.145 139.68 211.486 135.5 221.2C134.867 222.669 134.656 223.841 136.871 223.952C148.444 224.523 159.984 224.576 171.75 221.839M44.647 215.26C52.1309 220.859 60.9333 221.853 69.8029 222.977C70.5987 210.103 46.6079 180.941 33.1214 177.902C32.3159 178.536 32.5221 179.477 32.3974 180.322C31.8557 183.986 31.9564 187.669 32.4502 191.304C33.7111 200.562 36.7363 208.984 44.647 215.26Z%22 fill=%22%23000%22/%3E %3C/svg%3E")}
-.cat video{display:block;object-fit:cover;background:#5b19ff;
-  -webkit-mask:var(--cat-mask) center/100% 100% no-repeat;
-          mask:var(--cat-mask) center/100% 100% no-repeat}
-/* services: one row under the cat, separated by small accent squares */
-.services{display:flex;align-items:center;justify-content:center;gap:calc(17 * var(--u));margin:0;padding:0;list-style:none}
-.services li{font:500 calc(12 * var(--u))/1.2 var(--mono);letter-spacing:.015em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-.services .sep{width:calc(4.8 * var(--u));height:calc(4.8 * var(--u));background:var(--accent);flex:none}
+/* intro: the ring comes first, then the words (JS adds .ready, then .text-in) */
+.js #cats,.js .topcat{opacity:0}
+.js .stage.ready #cats,.js .stage.ready .topcat{opacity:1;transition:opacity 1.1s var(--ease-out)}
+.js .headline,.js .cta,.js .labels li{opacity:0;transform:translateY(12px)}
+.js .stage.text-in .headline,.js .stage.text-in .cta,.js .stage.text-in .labels li{opacity:1;transform:none;
+  transition:opacity .9s var(--ease-out),transform .9s var(--ease-out),background-color .2s ease-out}
+.js .stage.text-in .cta{transition-delay:.15s,.15s,0s}
+.js .stage.text-in .labels li{transition-delay:calc(.3s + var(--i) * 70ms)}
 
-.clients-band{background:#cecece;min-height:716px;  /* same height as the Doorm section */
-  display:grid;place-items:center;padding:48px var(--gutter)}
-.clients{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-.clients p{margin:0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:var(--ink)}
+/* ---------- CLIENTS ---------- */
+.clients-band{background:var(--ink);color:#fff;padding:88px var(--edge);display:flex;justify-content:center}
+.clients{display:flex;flex-direction:column;align-items:center;gap:19px;text-align:center}
+.clients p{margin:0;font:400 15px/1.2 var(--mono);letter-spacing:.015em}
 .logos{display:flex;align-items:flex-start;gap:50px;list-style:none;margin:0;padding:0}
 .logos li{display:flex}
+.logos img{filter:brightness(0) invert(1)}
+.js .clients>p,.js .logos li{opacity:0;transform:translateY(14px)}
+.js .clients.in>p,.js .clients.in .logos li{opacity:1;transform:none;transition:opacity 1s var(--ease-out),transform 1s var(--ease-out)}
+.js .clients.in .logos li{transition-delay:calc(var(--i) * 200ms + 200ms)}
+.js .clients.in>.tagline{transition-delay:1.1s}
 
-/* logos land one after another (JS adds .in when the row becomes visible) */
-.js .logos li{opacity:0;transform:translateY(14px)}
-.js .clients.in .logos li{opacity:1;transform:none;transition:opacity 1s var(--ease-out),transform 1s var(--ease-out);transition-delay:calc(var(--i)*260ms + 200ms)}
+/* ---------- CONTACT ---------- */
+.contact{background:#fff;padding:40px var(--edge);min-height:389px;display:flex;justify-content:space-between;gap:48px;scroll-margin-top:0}
+.contact-intro{width:463.5px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
+.eyebrow{margin:0 0 8px;font:400 12px/1 var(--mono);color:var(--muted);opacity:.8}
+.contact h2{margin:0 0 16px;font:700 31px/1.2 var(--mono);letter-spacing:-.01em}
+.contact-body{margin:0;font-size:15px;line-height:1.5}
+.mail{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:11px 12px;border:1px solid var(--ink);border-radius:26px;
+  font:400 15px/1 var(--mono);text-decoration:none;transition:background-color .2s,color .2s}
+.mail:hover{background:var(--ink);color:#fff}
+.mail:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.form{width:522px;display:flex;flex-direction:column;align-items:flex-end;gap:27px}
+.fields{width:100%;display:grid;grid-template-columns:1fr 1fr;column-gap:32px;row-gap:27px}
+.field{position:relative;display:block;width:100%}
+.field input,.field textarea{display:block;width:100%;margin:0;padding:0 0 8px;border:0;border-bottom:1px solid #b5b5c0;border-radius:0;background:transparent;
+  font:400 15px/1.5 var(--mono);color:var(--ink);outline:none;transition:border-color .2s}
+.field textarea{height:131px;resize:none}
+.field ::placeholder{color:var(--muted);opacity:1}
+.field input:focus,.field textarea:focus{border-bottom-color:var(--accent)}
+.field.err input,.field.err textarea{border-bottom-color:#d6334a}
+.field .msg{position:absolute;left:0;top:100%;margin-top:4px;font-size:11px;line-height:1.2;color:#d6334a}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.send{display:inline-flex;align-items:center;justify-content:center;min-width:96px;height:35px;padding:10px 30px;border:0;border-radius:4px;background:var(--accent);color:#fff;
+  font:400 15px/1 var(--mono);transition:background-color .2s ease-out,transform .12s ease-out}
+.send:hover{background:var(--accent-hover)}
+.send:active{transform:translateY(1px)}
+.send:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.send[disabled]{opacity:.6}
+.form-foot{display:flex;align-items:center;gap:20px;justify-content:flex-end;width:100%}
+.status{margin:0;font-size:13px;line-height:1.4;color:var(--muted);text-align:right}
+.status.ok{color:var(--ink)}.status.bad{color:#d6334a}
 
-/* intro order: the Rive cat plays first, then headline and the services row come in (JS adds .text-in) */
-.js .hero .headline,.js .services>li,.js .clients>p{opacity:0;transform:translateY(12px)}
-.js .hero.text-in .headline,.js .hero.text-in .services>li,.js .clients.in>p{opacity:1;transform:none;
-  transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
-.js .hero.text-in .services>li{transition-delay:calc(.3s + var(--i) * 90ms)}
-/* client row waits for the first scroll: label, then logos one by one, then the tagline */
-.js .clients.in>p:first-child{transition-delay:0s}
-.js .clients.in>.tagline{transition-delay:1.35s}
+/* ---------- FOOTER ---------- */
+.footer{background:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:60px max(34px,calc(50% - 900px + 34px)) 0}
+.footer p{margin:0 0 16.4px;font:400 15px/1.2 var(--mono);letter-spacing:.015em;white-space:nowrap}
+.footer p:last-child{text-align:right}
+.footer img{width:69px;height:auto}
 
-/* ---------- CASE SECTION (placeholder content, own animations) ---------- */
-.case{background:var(--grey);min-height:716px;padding:108px var(--frame) 120px;overflow:clip}
-.case-grid{max-width:1136px;margin:0 auto;display:grid;grid-template-columns:minmax(0,459fr) minmax(0,556fr);column-gap:clamp(40px,8.4vw,121px);align-items:start}
-.case-text{display:flex;flex-direction:column}
-.eyebrow{margin:0 0 8px;font:400 12px/1 var(--mono);color:var(--muted)}
-.case h2{margin:0 0 14px;padding:10px 20px;background:var(--ink);color:var(--paper);
-  font:700 clamp(24px,2.15vw,31px)/1.2 var(--mono);letter-spacing:-.01em;text-wrap:balance}
-.case h2 span{display:block}
-.case-body{margin:0;font-size:16px;line-height:1.5;max-width:62ch}
-.case-media{position:relative;margin:0;border-radius:15px;overflow:hidden;aspect-ratio:556/360;background:#efece6}
-.case-media img{width:100%;height:100%;object-fit:cover;transform:translate3d(0,var(--py,0px),0) scale(1.06)}
-
-/* reveal choreography */
-.js .case .eyebrow,.js .case-body{opacity:0;transform:translateY(16px)}
-.js .case h2{clip-path:inset(0 100% 0 0)}
-.js .case h2 span{opacity:0;transform:translateY(8px)}
-.js .case-media{clip-path:inset(14% 10% 14% 10% round 15px)}
-.js .case-media img{scale:1.18}
-.js .case.in .eyebrow{opacity:1;transform:none;transition:opacity .7s var(--ease-out),transform .7s var(--ease-out)}
-.js .case.in h2{clip-path:inset(0 0 0 0);transition:clip-path .9s var(--ease-out) .12s}
-.js .case.in h2 span{opacity:1;transform:none;transition:opacity .7s var(--ease-out) .55s,transform .7s var(--ease-out) .55s}
-.js .case.in .case-body{opacity:1;transform:none;transition:opacity .9s var(--ease-out) .7s,transform .9s var(--ease-out) .7s}
-.js .case.in .case-media{clip-path:inset(0 0 0 0 round 15px);transition:clip-path 1.3s var(--ease-out) .25s}
-.js .case.in .case-media img{scale:1;transition:scale 1.6s var(--ease-out) .25s}
-
-/* ---------- PRELOADER (waits for both videos + the Rive cat) ---------- */
+/* ---------- PRELOADER ---------- */
 .preloader{display:none}
 .js .preloader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--ink);
   transition:opacity .6s var(--ease-out),visibility 0s linear .6s}
 .js .preloader.done{opacity:0;visibility:hidden}
 html.is-loading{overflow:hidden}
-/* loader: 8 unit squares, 3 poses on a loop (centre block splits -> slides clockwise -> folds back in).
-   Positions in units of --u, measured from the frames: quarter .5, corner 1.5, far 4.8. */
 .px8{--u:8px;--ease:cubic-bezier(.76,0,.24,1);position:relative;width:calc(var(--u) * 10.6);height:calc(var(--u) * 10.6)}
 .px8 i{position:absolute;left:50%;top:50%;width:var(--u);height:var(--u);margin:calc(var(--u) / -2) 0 0 calc(var(--u) / -2);
   background:var(--paper);
-  /* sx,sy = starting diagonal; o = clockwise orthogonal; n = clockwise next corner */
   --ox:calc((var(--sx) - var(--sy)) / 2);--oy:calc((var(--sx) + var(--sy)) / 2);
   --nx:calc(var(--sy) * -1);--ny:var(--sx);
   animation:2.1s infinite both}
-.px8 .b{animation-name:pxB}   /* starts as a quarter of the centre block */
-.px8 .a{animation-name:pxA}   /* starts touching the block's corner */
+.px8 .b{animation-name:pxB}
+.px8 .a{animation-name:pxA}
 .px8 .tl{--sx:-1;--sy:-1}.px8 .tr{--sx:1;--sy:-1}.px8 .br{--sx:1;--sy:1}.px8 .bl{--sx:-1;--sy:1}
 @keyframes pxB{
   0%{transform:translate(calc(var(--sx) * .5 * var(--u)),calc(var(--sy) * .5 * var(--u)));animation-timing-function:var(--ease)}
@@ -171,34 +169,35 @@ html.is-loading{overflow:hidden}
   53.33%,100%{transform:translate(calc(var(--sx) * .5 * var(--u)),calc(var(--sy) * .5 * var(--u)))}}
 
 /* ---------- RESPONSIVE ---------- */
-@media (max-width:900px){
-  .case{min-height:0;padding:80px var(--frame) 88px}
-  .case-grid{grid-template-columns:minmax(0,1fr);row-gap:40px;max-width:640px}
+@media (max-width:1100px){
+  .contact{flex-direction:column;gap:56px}
+  .contact-intro{width:100%;max-width:520px;gap:28px}
+  .form{width:100%;max-width:640px}
 }
 @media (max-width:760px){
   .nav{padding:24px 20px}
-  /* Button mobile variant: icon only, 32x28; pressed = accent (same as desktop) */
-  .btn{width:auto;position:relative}
-  .btn::after{content:"";position:absolute;inset:-8px}  /* 48x44 touch target, visual stays 32x28 */
-  .btn-label{display:none}
-  .btn-icon{display:block}
   .brand span{font-size:19px}
-  .hero{min-height:100svh;padding:110px 20px 40px;gap:28px;justify-content:space-evenly}
-  .headline{font-size:min(8.6vw,48px)}
-  .mid{padding:0;margin-top:24px}
-  .stage{height:auto;display:flex;justify-content:center;width:100%}
-  .cat{position:relative;left:auto;top:-10px;margin:0 auto;width:min(220px,58vw);height:auto;aspect-ratio:280/343}
-  .services{flex-wrap:wrap;gap:12px 14px;max-width:330px}
-  .services li{font-size:12px}
-  .services .sep{display:none}
-  .clients-band{min-height:0;padding:64px 20px}
-  .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:18px 40px}
+  /* mobile: the ring on top (fading out at the sides), headline + CTA under it, services at the bottom */
+  .frame{left:0;top:0;width:100%;height:100%;translate:none;display:flex;flex-direction:column;align-items:center;padding:0 20px 28px}
+  .ring-slot{display:block;flex:none;height:var(--slot,140px);margin-top:auto}
+  .headline,.cta,.labels{position:relative;left:auto;right:auto;top:auto;translate:none}
+  .headline{font-size:min(9.4vw,44px)}
+  .cta{margin:22px 0 auto;padding:10px 15px;border-radius:4px;font-size:15px}
+  .labels{margin-top:32px;grid-template-columns:auto 4px auto;column-gap:8px;row-gap:9px;font-size:min(2.85vw,13px)}
+  .labels .sep{width:4px;height:4px}
+  .clients-band{padding:64px 20px}
+  .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:22px 40px}
   .clients .tagline{max-width:30ch;line-height:1.4}
+  .contact{padding:56px 20px 40px}
+  .contact h2{font-size:27px}
+  .fields{grid-template-columns:1fr;row-gap:24px}
+  .footer{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;padding:40px 20px 0}
+  .footer p{margin:0;white-space:normal}
+  .footer p:last-child{text-align:center}
+  .footer img{order:3}
 }
 @media (prefers-reduced-motion:reduce){
-  .js .hero .headline,.js .services>li,.js .clients>p,
-  .js .logos li,.js .case .eyebrow,.js .case-body,.js .case h2,.js .case h2 span,.js .case-media,.js .case-media img{opacity:1;transform:none;clip-path:none;scale:1;transition:none}
-  .cat{will-change:auto}
+  .js #cats,.js .topcat,.js .headline,.js .cta,.js .labels li,.js .clients>p,.js .logos li{opacity:1;transform:none;transition:none}
   .hero-grain{animation:none}
   .px8 i{animation:none}
   .px8 .b{transform:translate(calc(var(--sx) * .5 * var(--u)),calc(var(--sy) * .5 * var(--u)))}
@@ -212,68 +211,84 @@ html.is-loading{overflow:hidden}
   <div class="px8" aria-hidden="true"><i class="b tl"></i><i class="b tr"></i><i class="b br"></i><i class="b bl"></i><i class="a tl"></i><i class="a tr"></i><i class="a br"></i><i class="a bl"></i></div>
 </div>
 
-<header class="nav">
-  <a class="brand" href="#top" aria-label="Plumcat — home">
-    <img src="assets/logo-mark.svg" width="33" height="33" alt="">
-    <span>PLUMCAT</span>
-  </a>
-  <!-- TODO: podmień href na docelowy adres kontaktu -->
-  <a class="btn" href="#contact" aria-label="Contact"><span class="btn-label">Contact</span><svg class="btn-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.8333 4.08333L7.58854 7.42408C7.41056 7.52745 7.20841 7.5819 7.00258 7.5819C6.79676 7.5819 6.5946 7.52745 6.41663 7.42408L1.16663 4.08333M2.33329 2.33333H11.6666C12.311 2.33333 12.8333 2.85566 12.8333 3.49999V10.5C12.8333 11.1443 12.311 11.6667 11.6666 11.6667H2.33329C1.68896 11.6667 1.16663 11.1443 1.16663 10.5V3.49999C1.16663 2.85566 1.68896 2.33333 2.33329 2.33333Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-</header>
-
-<main id="top">
-  <section class="hero" aria-labelledby="hero-title">
-    <img class="hero-bg" id="hero-bg" src="assets/hero-bg3.jpg" width="2852" height="1782" alt="" aria-hidden="true">
+<div class="track" id="top">
+  <section class="stage" id="stage" aria-labelledby="hero-title">
+    <img class="hero-bg" id="hero-bg" src="assets/hero-bg4.jpg" srcset="assets/hero-bg4-1x.jpg 1440w, assets/hero-bg4.jpg 2880w" sizes="100vw" width="2880" height="1800" alt="" aria-hidden="true">
     <div class="hero-grain" aria-hidden="true"></div>
-    <div class="hero-main">
-    <h1 class="headline" id="hero-title"><span>Bold brands.</span><span>Clean landings.</span></h1>
+    <canvas id="cats" aria-hidden="true"></canvas>
+    <!-- the cat on top stays in place; later: a frame-by-frame animation that steps with the ring (TOP_FRAMES) -->
+    <img class="topcat" id="topcat" src="assets/cat-top.webp" width="580" height="324" alt="" aria-hidden="true">
+    <div class="grip" id="grip" tabindex="0" role="slider" aria-label="Cat wheel: drag to spin, arrow keys speed it up, space brakes" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0" aria-valuetext="0 rpm"></div>
 
-    <div class="mid">
-      <div class="stage">
-        <!-- Placeholder: tu wejdzie canvas Rive (maska) + showreel -->
-        <div class="cat" id="cat" aria-hidden="true"><video id="cat-video" src="assets/cat-fur3.mp4" poster="assets/cat-fur3-poster.jpg" width="280" height="343" autoplay muted loop playsinline preload="auto"></video><canvas id="rive-src" class="rive-layer" width="890" height="501"></canvas><canvas id="cat-out" class="rive-layer"></canvas></div>
-      </div>
-    </div>
-    </div>
+    <header class="nav">
+      <a class="brand" href="#top" aria-label="Plumcat — home">
+        <img src="assets/logo-mark.svg" width="33" height="33" alt="">
+        <span>PLUMCAT</span>
+      </a>
+    </header>
 
-    <ul class="services" aria-label="Services">
-      <li style="--i:0">Motion Identities</li><li class="sep" aria-hidden="true" style="--i:1"></li>
-      <li style="--i:2">Brand Systems</li><li class="sep" aria-hidden="true" style="--i:3"></li>
-      <li style="--i:4">Motion-first Campaigns</li><li class="sep" aria-hidden="true" style="--i:5"></li>
-      <li style="--i:6">Interactive Experiences</li>
-    </ul>
+    <div class="frame" id="frame">
+      <div class="ring-slot" aria-hidden="true"></div>
+      <h1 class="headline" id="hero-title"><span>Bold brands</span><span>Clean landings</span></h1>
+      <a class="cta" href="#contact">Take the leap</a>
+      <ul class="labels" aria-label="Services">
+        <li style="--i:0">Brand Systems</li><li class="sep" aria-hidden="true" style="--i:1"></li><li style="--i:2">Motion Identities</li>
+        <li style="--i:3">Interactive Experiences</li><li class="sep" aria-hidden="true" style="--i:4"></li><li style="--i:5">Motion-first Campaigns</li>
+      </ul>
+    </div>
   </section>
+</div>
 
+<main>
   <section class="clients-band" aria-label="Clients">
-    <div class="clients">
+    <div class="clients" id="clients">
       <p>CHOICE OF</p>
-      <ul class="logos" id="logos" aria-label="Clients">
-        <li style="--i:0"><img src="assets/deepgram.svg" width="111.4" height="21.3" alt="Deepgram"></li>
-        <li style="--i:1"><img src="assets/redis.svg" width="67" height="21.3" alt="Redis"></li>
-        <li style="--i:2"><img src="assets/vanta.svg" width="76" height="18.6" alt="Vanta"></li>
-        <li style="--i:3"><img src="assets/deel.svg" width="64.8" height="21.3" alt="Deel"></li>
+      <ul class="logos" aria-label="Clients">
+        <li style="--i:0"><img src="assets/deepgram.svg" width="149" height="28.5" alt="Deepgram"></li>
+        <li style="--i:1"><img src="assets/redis.svg" width="89.7" height="28.5" alt="Redis"></li>
+        <li style="--i:2"><img src="assets/vanta.svg" width="101.8" height="24.9" alt="Vanta"></li>
+        <li style="--i:3"><img src="assets/deel.svg" width="86.7" height="28.5" alt="Deel"></li>
       </ul>
       <p class="tagline">On brand. On time. From first project to long-term partnership.</p>
     </div>
   </section>
 
-  <section class="case" id="work" aria-labelledby="case-title">
-    <div class="case-grid">
-      <div class="case-text">
-        <p class="eyebrow">DOORM</p>
-        <h2 id="case-title"><span>A motion system built to scale across an entire product</span></h2>
-        <p class="case-body">Doorm needed motion that could grow with their product, not break it. We developed a modular animation framework — reusable components, defined timing curves, and a shared visual logic — that lets designers and engineers move fast while staying consistent. The outcome bridges aesthetics and performance: expressive enough to define a brand, disciplined enough to ship.</p>
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="contact-intro">
+      <div>
+        <p class="eyebrow">CONTACT</p>
+        <h2 id="contact-title">Hello there!</h2>
+        <p class="contact-body">We craft high-end animated content from scratch — explainers, brand films, web animations and more</p>
       </div>
-      <figure class="case-media" id="case-media">
-        <img src="assets/case-doorm@2x.jpg" width="556" height="360" alt="Doorm product screens — motion system case study" loading="lazy">
-      </figure>
+      <a class="mail" href="mailto:info@plumcat.com">info@plumcat.com</a>
     </div>
+
+    <form class="form" id="form" novalidate>
+      <div class="fields">
+        <label class="field"><span class="sr-only">Name</span><input name="name" type="text" autocomplete="name" placeholder="Name" required></label>
+        <label class="field"><span class="sr-only">Organisation</span><input name="organisation" type="text" autocomplete="organization" placeholder="Organisation"></label>
+        <label class="field"><span class="sr-only">Email</span><input name="email" type="email" autocomplete="email" placeholder="Email" required></label>
+        <label class="field"><span class="sr-only">Role</span><input name="role" type="text" autocomplete="organization-title" placeholder="Role"></label>
+      </div>
+      <label class="field"><span class="sr-only">Message</span><textarea name="message" placeholder="Message" required></textarea></label>
+      <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-foot">
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <button class="send" type="submit">SEND</button>
+      </div>
+    </form>
   </section>
 </main>
 
+<footer class="footer">
+  <p>On brand. On time. From first project to long-term partnership.</p>
+  <img src="assets/footer-cat.svg" width="69" height="51" alt="">
+  <p>© Plumcat Studio <span id="year">2026</span></p>
+</footer>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <!-- headline: monotone noise (black 25%, fine); no blur -->
+    <!-- headline: monotone noise (black 25%, fine) -->
     <filter id="hgrain" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="7" result="noise"/>
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="noiseA"/>
@@ -281,360 +296,437 @@ html.is-loading{overflow:hidden}
       <feComposite in="speck" in2="SourceGraphic" operator="in" result="speckIn"/>
       <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="speckIn"/></feMerge>
     </filter>
-    <g id="pix" fill="#5B19FF">
-      <rect x="9" y="4.5" width="4.5" height="4.5"/><rect x="0" y="4.5" width="4.5" height="4.5"/>
-      <rect x="4.5" y="9" width="4.5" height="4.5"/><rect x="9" y="0" width="4.5" height="4.5"/>
-      <rect x="4.5" y="0" width="4.5" height="4.5"/>
-    </g>
   </defs>
 </svg>
 
 <script>
 {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ======================================================================
+   Settings
+   ====================================================================== */
+const CFG = {
+  M: 24, Mmobile: 16,   // cats on the ring (the top one included)
+  perCycle: 8, perCycleMobile: 8, // one jump cycle spans this many cats (M must divide by it for a seamless ring)
+  N: 12,                // frames in the jump cycle
+  px: 7,                // pixel size at the 1440 frame
+  chroma: .011,         // Figma "Lens distortion" (aberration .03 there): tuned so the fringes are as thin as in the Figma render
+  amount: 0,
+  scrollMax: 6.5,       // rad/s at full scroll speed
+  scrollReach: .45, scrollCurve: .7, accel: 7, friction: .45, maxOmega: 60
+};
+/* the cat on top: one picture for now; later a frame-by-frame animation, one frame per ring step (tape) */
+const TOP_FRAMES = ['assets/cat-top.webp'];
+const COL = {cat: '#15151b', far: '#6e6e78', eye: '#b4b4bd'};
+const TAU = Math.PI * 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), track = $('#top'), cv = $('#cats'), frameEl = $('#frame'), topcat = $('#topcat'), grip = $('#grip');
+document.getElementById('year').textContent = new Date().getFullYear();
 
-  // Preloader gate: hide once both hero videos have a frame and the Rive cat has loaded (or failed),
-  // with a minimum show time (no flash) and a hard cap (never trap the visitor).
-  const pending = [];
-  const afterReveal = [];
-  let revealed = false;
-  const onReveal = fn => { if (revealed) fn(); else afterReveal.push(fn); };
-  // second stage: texts + logos come in after the cat's intro (or right away without Rive)
-  const hero = document.querySelector('.hero');
-  const afterText = []; let textShown = false, riveActive = false;
-  const showText = () => {
-    if (textShown) return; textShown = true;
-    if (hero) hero.classList.add('text-in');
-    afterText.splice(0).forEach(fn => { try { fn(); } catch (e) {} });
+/* ======================================================================
+   Preloader: background photo, fonts and the top cat
+   ====================================================================== */
+const imgReady = im => new Promise(res => { if (!im || im.complete) return res(); im.addEventListener('load', res, {once: true}); im.addEventListener('error', res, {once: true}); });
+const wait = ms => new Promise(res => setTimeout(res, ms));
+const pending = [imgReady($('#hero-bg')), imgReady(topcat)];
+if (document.fonts && document.fonts.ready) pending.push(document.fonts.ready);
+Promise.all([Promise.race([Promise.all(pending), wait(8000)]), wait(500)]).then(() => {
+  $('#preloader').classList.add('done');
+  document.documentElement.classList.remove('is-loading');
+  layout(); needDraw = true;
+  stage.classList.add('ready');
+  setTimeout(() => stage.classList.add('text-in'), reduce ? 0 : 700);
+  setTimeout(() => clientsIO.observe($('#clients')), reduce ? 0 : 1200);
+});
+const clientsIO = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); clientsIO.unobserve(e.target); } }, {rootMargin: '0px 0px -20% 0px'});
+
+/* ======================================================================
+   Pixel cat (placeholder drawn in code): jump cycle, cat units, ground y=0, facing +x
+   ====================================================================== */
+function ik(root, foot, a, b, bendFwd) {
+  const dx = foot.x - root.x, dy = foot.y - root.y;
+  const d = Math.min(Math.hypot(dx, dy), a + b - .01);
+  const base = Math.atan2(dy, dx);
+  const al = Math.acos(Math.max(-1, Math.min(1, (a*a + d*d - b*b) / (2*a*d))));
+  const ang = bendFwd ? base - al : base + al;
+  return {x: root.x + a*Math.cos(ang), y: root.y + a*Math.sin(ang)};
+}
+/* keys: crouch -> load -> take-off -> flight (stretched) -> land on the front paws -> gather */
+const JUMP = [
+  {t:0,    dx:0,  y:-9,  tilt:0,   st:.93, F:[31,-3],  Hd:[-24,-3],  tail:30},
+  {t:.18,  dx:-1, y:-13, tilt:5,   st:.9,  F:[31,-3],  Hd:[-24,-3],  tail:34},
+  {t:.32,  dx:5,  y:12,  tilt:20,  st:1.06,F:[60,-50], Hd:[-26,-3],  tail:16},
+  {t:.41,  dx:8,  y:26,  tilt:8,   st:1.12,F:[72,-58], Hd:[-50,-22], tail:6},
+  {t:.5,   dx:9,  y:30,  tilt:2,   st:1.14,F:[76,-60], Hd:[-58,-30], tail:4},
+  {t:.59,  dx:10, y:24,  tilt:-6,  st:1.12,F:[68,-44], Hd:[-58,-30], tail:6},
+  {t:.66,  dx:10, y:16,  tilt:-15, st:1.08,F:[56,-22], Hd:[-52,-26], tail:10},
+  {t:.78,  dx:8,  y:1,   tilt:-12, st:.98, F:[42,-3],  Hd:[-22,-26], tail:22},
+  {t:.9,   dx:3,  y:-7,  tilt:-2,  st:.94, F:[33,-3],  Hd:[-21,-3],  tail:28},
+  {t:1,    dx:0,  y:-9,  tilt:0,   st:.93, F:[31,-3],  Hd:[-24,-3],  tail:30}
+];
+function jumpPose(p) {
+  p = ((p % 1) + 1) % 1;
+  p -= .5 / (4 * Math.PI) * Math.sin(4 * Math.PI * p);   // linger in the crouch and in the air
+  let i = 0; while (i < JUMP.length - 2 && p >= JUMP[i+1].t) i++;
+  const A = JUMP[i], B = JUMP[i+1], u = (p - A.t) / (B.t - A.t), e = u*u*(3 - 2*u);
+  const m = (a, b) => a + (b - a) * e;
+  const F = [m(A.F[0],B.F[0]), m(A.F[1],B.F[1])], Hd = [m(A.Hd[0],B.Hd[0]), m(A.Hd[1],B.Hd[1])];
+  return {dx:m(A.dx,B.dx), y:m(A.y,B.y), tilt:m(A.tilt,B.tilt), st:m(A.st,B.st), tail:m(A.tail,B.tail), sw:0,
+          F, Hd, Ff:[F[0]-4, F[1]-1], Hf:[Hd[0]-5, Hd[1]-1]};
+}
+function lerpPose(A, B, t) {
+  const m = (a, b) => a + (b - a) * t, v = (a, b) => [m(a[0], b[0]), m(a[1], b[1])];
+  return {dx:m(A.dx,B.dx), y:m(A.y,B.y), tilt:m(A.tilt,B.tilt), st:m(A.st,B.st), tail:m(A.tail,B.tail), sw:m(A.sw,B.sw),
+          F:v(A.F,B.F), Hd:v(A.Hd,B.Hd), Ff:v(A.Ff,B.Ff), Hf:v(A.Hf,B.Hf)};
+}
+function drawPose(c, P, th) {
+  const ang = -P.tilt * Math.PI / 180, st = P.st, sy = 1 / Math.sqrt(st);
+  const C = {x: P.dx - 1, y: -44 - P.y};
+  const tf = (x, y) => ({x: C.x + (x*st)*Math.cos(ang) - (y*sy)*Math.sin(ang), y: C.y + (x*st)*Math.sin(ang) + (y*sy)*Math.cos(ang)});
+  const hip = tf(-28, 4), sh = tf(28, 2);
+  const leg = (root, foot, hind, far) => {
+    const f = {x: foot[0], y: foot[1]};
+    const a = hind ? 21 : 19, b = hind ? 21 : 23;
+    const j = ik(root, f, a, b, hind);
+    c.strokeStyle = c.fillStyle = far ? th.far : th.cat;
+    c.lineWidth = hind ? 10 : 8; c.beginPath(); c.moveTo(root.x, root.y); c.lineTo(j.x, j.y); c.stroke();
+    c.lineWidth = 6; c.beginPath(); c.moveTo(j.x, j.y); c.lineTo(f.x, f.y); c.stroke();
+    c.beginPath(); c.ellipse(f.x + 1.5, f.y + .5, 4.2, 3, 0, 0, TAU); c.fill();
   };
-  const onTextIn = fn => { if (textShown) fn(); else afterText.push(fn); };
-  const videoReady = v => new Promise(res => {
-    if (!v || v.readyState >= 2) return res();
-    v.addEventListener('loadeddata', res, { once: true });
-    v.addEventListener('error', res, { once: true });
-  });
-  let riveDone; const riveReady = new Promise(res => (riveDone = res));
-  const imgReady = im => new Promise(res => { if (!im || im.complete) return res(); im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); });
-  pending.push(imgReady(document.getElementById('hero-bg')), videoReady(document.getElementById('cat-video')), riveReady);
-  if (document.fonts && document.fonts.ready) pending.push(document.fonts.ready);
-  const wait = ms => new Promise(res => setTimeout(res, ms));
-  Promise.all([Promise.race([Promise.all(pending), wait(10000)]), wait(500)]).then(() => {
-    revealed = true;
-    const pre = document.getElementById('preloader');
-    if (pre) pre.classList.add('done');
-    document.documentElement.classList.remove('is-loading');
-    afterReveal.splice(0).forEach(fn => { try { fn(); } catch (e) {} });
-  });
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  leg(hip, P.Hf, true, true); leg(sh, P.Ff, false, true);
+  c.save(); c.translate(C.x, C.y); c.rotate(ang); c.scale(st, sy);
+  c.strokeStyle = c.fillStyle = th.cat;
+  c.lineWidth = 6; c.beginPath(); c.moveTo(-36, -4);
+  c.bezierCurveTo(-56, -4 - P.tail*.2 + P.sw, -68, -P.tail*.8 + P.sw*.5, -62 + P.sw*.6, -P.tail - 8); c.stroke();
+  c.beginPath(); c.ellipse(0, 0, 37, 13.5, 0, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(-26, 2, 15, 15.5, 0, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(23, 0, 14, 15, 0, 0, TAU); c.fill();
+  const hd = {x:47, y:-15};
+  c.lineWidth = 15; c.beginPath(); c.moveTo(29, -3); c.lineTo(hd.x-2, hd.y+2); c.stroke();
+  c.beginPath(); c.arc(hd.x, hd.y, 11.5, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(hd.x+10, hd.y+3, 6.5, 5, 0, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(hd.x-9, hd.y-5); c.lineTo(hd.x-6, hd.y-20); c.lineTo(hd.x+1, hd.y-10);
+  c.lineTo(hd.x+6, hd.y-21); c.lineTo(hd.x+10, hd.y-5); c.closePath(); c.fill();
+  c.fillStyle = th.eye; c.beginPath(); c.arc(hd.x+5, hd.y-2, 1.7, 0, TAU); c.fill();
+  c.restore();
+  leg(hip, P.Hd, true, false); leg(sh, P.F, false, false);
+}
 
-  // Hero videos (background + cat mask): still poster for reduced motion; pause while off-screen
-  const vids = ['cat-video'].map(id => document.getElementById(id)).filter(Boolean);
-  if (reduce) vids.forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
-  else {
-    const vis = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        const v = e.target;
-        if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
-      }
-    });
-    vids.forEach(v => vis.observe(v));
+/* ======================================================================
+   Layout
+   ====================================================================== */
+let W = 0, H = 0, dpr = 1, R = 0, cx = 0, cy = 0, k = 1, M = CFG.M, perCycle = CFG.perCycle, mobile = false;
+let needDraw = true, laidOut = false;
+const low = document.createElement('canvas'), lctx = low.getContext('2d', {willReadFrequently: true});
+function layout() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  laidOut = false; needDraw = true;
+  if (W < 2 || H < 2) return;
+  mobile = W <= 760;
+  M = mobile ? CFG.Mmobile : CFG.M;
+  perCycle = mobile ? CFG.perCycleMobile : CFG.perCycle;
+  if (!mobile) {
+    const f = frameEl.getBoundingClientRect(), s = stage.getBoundingClientRect(), u = f.width / 1440;
+    cx = W / 2; cy = f.top - s.top + 853 * u; R = 609 * u;
+  } else {
+    /* the ring wraps over the headline like on desktop; the block (ring + headline + CTA) is centred in the screen */
+    R = Math.min(W * .64, H * .34);
+    const pad = R * .14, slot = Math.round(pad + R * (1 - Math.cos(TAU / M)) + R * .3);
+    frameEl.style.setProperty('--slot', slot + 'px');
+    const sl = frameEl.querySelector('.ring-slot').getBoundingClientRect(), s = stage.getBoundingClientRect();
+    cx = W / 2; cy = sl.top - s.top + pad + R;
   }
+  k = R / 609;
+  /* top cat: 193 x 108 at the 1440 frame, its middle on the ring */
+  const tw = 193 * k * (mobile ? 1.15 : 1), th = tw * 324 / 580;
+  Object.assign(topcat.style, {width: tw + 'px', left: (cx - tw / 2) + 'px', top: (cy - R - th / 2) + 'px'});
+  Object.assign(grip.style, {left: (cx - R * 1.1) + 'px', top: (cy - R * 1.12) + 'px', width: R * 2.2 + 'px', height: R * 2.2 + 'px'});
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (gl) glResize();
+  laidOut = true;
+}
 
-  // Reveal: logos (staggered) and case section, once each
-  const reveal = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
-  }, { threshold: 0.35 });
-  const clients = document.querySelector('.clients');
-  // client row comes in on scroll: it has to rise into the upper 75% of the viewport
-  const onScrollIn = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); onScrollIn.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -25% 0px' });
-  const caseSec = document.querySelector('.case');
-  onTextIn(() => { if (clients) onScrollIn.observe(clients); });
-  onReveal(() => { if (caseSec) reveal.observe(caseSec); if (!riveActive) showText(); });
-
-  // Rive cat as a live mask for the video.
-  // The .riv artboard is 1920x1080; numbers below are the cat's bounds measured in artboard px:
-  //   N = neutral head (maps onto the 280x343 .cat box from Figma), U = union of all poses incl. the roar,
-  //   V = rect the video is drawn into: U plus a margin, sized so the 216-block video fills it at 2 CSS px per block.
-  const RIVE = { src: 'assets/plumcat.riv', data: 'assets/plumcat-riv.js', wasm: 'assets/vendor/rive.wasm', lib: 'assets/vendor/rive.js', sm: 'State Machine 1',
-                 aw: 1920, ah: 1080, nx: 682, ny: 136, nw: 604, ux: 596, uy: 78, uw: 892, uh: 888, vx: 576, vy: 56, vw: 932, vh: 932,
-                 // edge look = Figma "Pixelate" (Rectangle, Size 8, Stretch 12%, Average color 86%, Knockout),
-                 // converted from the 496px design cat to the 280px page cat; scales with the cat:
-                 // The Figma result steps in rows only: near-vertical edges (ear sides, cheeks) stay smooth,
-                 // diagonal/horizontal edges get crisp steps.
-                 cell: 4.52,     // row (step) height in CSS px (0 = smooth edge)
-                 soft: 4,        // horizontal blur of the row edges in CSS px (measured ~3.5-4 px on the Figma frames)
-                 average: 0.86,  // how much of each cell is its average (the rest is the original shape)
-                 // Details drawn in green in Rive (#1CFF00: eyes, open mouth) stay sharp, on top of the pixelated mask:
-                 details: 'hole',          // 'fill' = paint them in detailColor, 'hole' = sharp cut-outs, 'off' = ignore
-                 detailColor: '#EAE4FF',
-                 // dithered video: source px per dither block, and CSS px each block is drawn at (crisp, no smoothing)
-                 videoBlock: 0, blockCss: 2 };   // videoBlock 0 = regular footage, scaled smoothly
-  const cat = document.getElementById('cat');
-  const srcC = document.getElementById('rive-src');
-  const outC = document.getElementById('cat-out');
-  const vid = document.getElementById('cat-video');
-  if (!(cat && srcC && outC && vid && !reduce)) riveDone();
-  if (cat && srcC && outC && vid && !reduce) {
-    const load = (src) => new Promise((ok, bad) => { const el = document.createElement('script'); el.src = src; el.async = true; el.onload = ok; el.onerror = bad; document.head.appendChild(el); });
-    // Prefer the plain .riv next to the page; fall back to the base64 copy in plumcat-riv.js
-    // (used where the host cannot serve .riv files).
-    const getRiv = () => fetch(RIVE.src).then(res => { if (!res.ok) throw 0; return res.arrayBuffer(); })
-      .catch(() => load(RIVE.data).then(() => {
-        const bin = atob(window.PLUMCAT_RIV || ''); const u = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        if (!u.length) throw new Error('no riv');
-        return u.buffer;
-      }));
-    Promise.all([load(RIVE.lib), getRiv()])
-      .then(([, buffer]) => { try { initRive(buffer); } catch (e) { console.warn('[plumcat] Rive init failed', e); riveDone(); } })
-      .catch(e => { console.warn('[plumcat] Rive not loaded, showing the static mask', e); riveDone(); });
+/* ======================================================================
+   Cats into a low-res canvas (one canvas pixel = one cat pixel)
+   ====================================================================== */
+function drawLow(base) {
+  const N = CFG.N, a = TAU / M, gap = N / perCycle;
+  const px = Math.max(3, Math.round(CFG.px * k * (mobile ? 1.25 : 1)));
+  const nw = Math.ceil(W / px) + 1, nh = Math.ceil(H / px) + 1;
+  if (low.width !== nw || low.height !== nh) { low.width = nw; low.height = nh; }
+  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, nw, nh);
+  lctx.setTransform(1 / px, 0, 0, 1 / px, 0, 0);
+  const s = k * 1.02 * (mobile ? 1.25 : 1);
+  /* cat j shows frame (phase + base + j*gap): crouch on the left, flight at the top, landing on the right;
+     the whole ring holds M/perCycle full cycles, so it closes without a seam. j = 0 is the purple cat. */
+  const phase = N / 2;
+  for (let j = 1; j < M; j++) {
+    const tau = phase + base + j * gap, i0 = Math.floor(tau), t = tau - i0;
+    const P = t < 1e-6 ? jumpPose(i0 / N) : lerpPose(jumpPose(i0 / N), jumpPose((i0 + 1) / N), t);
+    lctx.save();
+    /* the middle of the body sits on the ring (R = 609 at the 1440 frame, as in Figma) */
+    lctx.translate(cx, cy); lctx.rotate(j * a); lctx.translate(0, -R);
+    lctx.scale(s, s); lctx.translate(-(P.dx - 1) - 6, 44 + P.y);
+    drawPose(lctx, P, COL);
+    lctx.restore();
   }
-  function initRive(buffer) {
-    const R = window.rive; if (!R) return;
-    R.RuntimeLoader.setWasmUrl(RIVE.wasm);
-    let scale = 1, dpr = 1, r = null, running = false, visible = true;
-    const octx = outC.getContext('2d');
-    const maskC = document.createElement('canvas');               // low-res, thresholded silhouette
-    const mctx = maskC.getContext('2d', { willReadFrequently: true });
-    const t4C = document.createElement('canvas'), t4 = t4C.getContext('2d');   // 4x and 2x the row grid:
-    const t2C = document.createElement('canvas'), t2 = t2C.getContext('2d');   // halving steps give clean per-row means
-    const rowC = document.createElement('canvas'), rctx = rowC.getContext('2d'); // rows widened back to full width
-    const fullC = document.createElement('canvas');               // full-size mask: average cells + a bit of the original
-    const details = makeDetailLayer();                            // WebGL pass: green parts of the Rive frame -> sharp layer
-    // While only the eyes are visible they are filled with video; the moment the head appears
-    // (Rive enters the Roar state) eyes and mouth switch to the sharp light detail.
-    let detailTarget = 0, detailMix = 0;
-    const fctx = fullC.getContext('2d');
-    const size = () => {
-      scale = cat.clientWidth / RIVE.nw;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = RIVE.aw * scale, h = RIVE.ah * scale;
-      for (const c of [srcC, outC]) {
-        c.style.width = w + 'px'; c.style.height = h + 'px';
-        c.style.left = (-RIVE.nx * scale) + 'px'; c.style.top = (-RIVE.ny * scale) + 'px';
-      }
-      outC.width = Math.round(w * dpr); outC.height = Math.round(h * dpr);
-      if (r) r.resizeDrawingSurfaceToCanvas(dpr);
-    };
-    size();
-    r = new R.Rive({
-      buffer, canvas: srcC, autoplay: false, stateMachines: RIVE.sm,   // started after the preloader, so the intro roar is seen
-      layout: new R.Layout({ fit: R.Fit.Fill, alignment: R.Alignment.TopLeft }),
-      onLoadError: (e) => { console.warn('[plumcat] Rive could not read the file', e); riveDone(); },
-      onLoad: () => {
-        size(); cat.classList.add('rive-on');
-        if (!running) { running = true; requestAnimationFrame(frame); }
-        riveActive = true;
-        riveDone();
-        onReveal(() => {
-          // texts follow the intro: the roar state lasts ~2 s and Rive fires "RoarUnblock" at its end.
-          // Start the texts 0.5 s before that; RoarUnblock and a 4 s cap are the fallbacks.
-          r.on(R.EventType.StateChange, e => {
-            if (Array.isArray(e.data) && e.data.includes('Roar')) { detailTarget = 1; detailMix = 1; setTimeout(showText, 1490); }
-          });
-          r.on(R.EventType.RiveEvent, e => { if (e.data && e.data.name === 'RoarUnblock') { showText(); detailTarget = 1; } });
-          setTimeout(showText, 4000);
-          setTimeout(() => { detailTarget = 1; }, 4500);               // fallback if the event never comes
-          r.play(RIVE.sm);
-        });
-      }
-    });
-    window.plumcatRive = r;
+  /* hard edges: a pixel is either there or not */
+  const img = lctx.getImageData(0, 0, nw, nh), d = img.data;
+  for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : 0;
+  lctx.putImageData(img, 0, 0);
+  return px;
+}
 
-    // composite: video (cover-fit into the union rect) kept only where the Rive cat is opaque
-    function frame() {
-      if (!visible) { running = false; return; }
-      const W = outC.width, H = outC.height, k = W / RIVE.aw;
-      octx.globalCompositeOperation = 'source-over';
-      octx.clearRect(0, 0, W, H);
-      const rx = RIVE.vx * k, ry = RIVE.vy * k, rw = RIVE.vw * k, rh = RIVE.vh * k;
-      if (vid.readyState >= 2 && vid.videoWidth) {
-        const vw = vid.videoWidth, vh = vid.videoHeight;
-        if (RIVE.videoBlock > 0) {
-          // dithered video: keep blocks crisp. One block = blockCss CSS px; centre crop aligned to the block grid.
-          let per = RIVE.blockCss * dpr / RIVE.videoBlock;               // device px per source px
-          per = Math.max(per, rw / vw, rh / vh);                         // never leave the rect uncovered
-          const vb = RIVE.videoBlock;
-          const sw = Math.min(vw, Math.ceil(rw / per / vb) * vb), sh = Math.min(vh, Math.ceil(rh / per / vb) * vb);
-          const sx = Math.floor((vw - sw) / 2 / vb) * vb, sy = Math.floor((vh - sh) / 2 / vb) * vb;
-          const dw = sw * per, dh = sh * per;
-          const dx = Math.round(rx + (rw - dw) / 2), dy = Math.round(ry + (rh - dh) / 2);
-          octx.imageSmoothingEnabled = false;
-          octx.drawImage(vid, sx, sy, sw, sh, dx, dy, Math.round(dw), Math.round(dh));
-          octx.imageSmoothingEnabled = true;
-        } else {
-          const vr = vw / vh, rr = rw / rh;
-          let sw = vw, sh = vh, sx = 0, sy = 0;
-          if (vr > rr) { sw = sh * rr; sx = (vw - sw) / 2; } else { sh = sw / rr; sy = (vh - sh) / 2; }
-          octx.drawImage(vid, sx, sy, sw, sh, rx, ry, rw, rh);
-        }
-      } else { octx.fillStyle = '#5b19ff'; octx.fillRect(rx, ry, rw, rh); }
-      octx.globalCompositeOperation = 'destination-in';
-      if (RIVE.cell > 0) {
-        // Figma-like pixelate on the silhouette only (the video stays sharp):
-        // rows of RIVE.cell height, each row snapped to one crisp edge, softened slightly in X,
-        // then mixed: average * rows + (1 - average) * original shape.
-        const k = cat.clientWidth / 280 * dpr;                          // CSS->device px at current cat size
-        const ch = Math.max(1, RIVE.cell * k), blur = RIVE.soft * k;
-        const mw = W, mh = Math.ceil(H / ch);                            // full X resolution keeps near-vertical edges smooth
-        if (maskC.width !== mw || maskC.height !== mh) { maskC.width = mw; maskC.height = mh; }
-        if (t4C.width !== mw || t4C.height !== mh * 4) { t4C.width = mw; t4C.height = mh * 4; t2C.width = mw; t2C.height = mh * 2; }
-        if (rowC.width !== W || rowC.height !== mh) { rowC.width = W; rowC.height = mh; }
-        if (fullC.width !== W || fullC.height !== H) { fullC.width = W; fullC.height = H; }
-        // 1) per-row mean (resample to 4 sub-rows per row, then halve twice = exact box average in Y)
-        for (const [c, x] of [[t4C, t4], [t2C, t2], [maskC, mctx], [rowC, rctx]]) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'low'; x.clearRect(0, 0, c.width, c.height); }
-        t4.drawImage(srcC, 0, 0, W, H / ch * 4);
-        t2.drawImage(t4C, 0, 0, mw, mh * 2);
-        mctx.drawImage(t2C, 0, 0, mw, mh);
-        // 2) snap each row to a crisp edge (majority of the row is inside -> in)
-        const img = mctx.getImageData(0, 0, mw, mh), d = img.data;
-        for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 127 ? 255 : 0;
-        mctx.putImageData(img, 0, 0);
-        // 3) horizontal-only box blur: add up shifted copies (rows never blend into each other)
-        const taps = 7;
-        rctx.globalCompositeOperation = 'lighter';
-        rctx.globalAlpha = 1 / taps;
-        for (let t = 0; t < taps; t++) rctx.drawImage(maskC, (t / (taps - 1) - 0.5) * blur, 0);
-        rctx.globalAlpha = 1; rctx.globalCompositeOperation = 'source-over';
-        // 4) mix rows (stretched to full height, crisp) with a little of the original shape
-        fctx.globalCompositeOperation = 'source-over';
-        fctx.clearRect(0, 0, W, H);
-        fctx.globalCompositeOperation = 'lighter';
-        fctx.imageSmoothingEnabled = false;
-        fctx.globalAlpha = RIVE.average;
-        fctx.drawImage(rowC, 0, 0, W, mh * ch);
-        fctx.globalAlpha = 1 - RIVE.average;
-        fctx.drawImage(srcC, 0, 0, W, H);
-        fctx.globalAlpha = 1;
-        octx.drawImage(fullC, 0, 0, W, H);
-      } else {
-        octx.drawImage(srcC, 0, 0, W, H);
-      }
-      // sharp details (eyes, mouth) on top of the pixelated cat
-      detailMix += (detailTarget - detailMix) * 0.15;                 // ~250 ms ease into the light eyes
-      if (details && RIVE.details !== 'off' && detailMix > 0.005) {
-        const dc = details.render(srcC, W, H);
-        if (dc) {
-          octx.globalCompositeOperation = RIVE.details === 'hole' ? 'destination-out' : 'source-over';
-          octx.globalAlpha = Math.min(1, detailMix);
-          octx.drawImage(dc, 0, 0, W, H);
-          octx.globalAlpha = 1;
-          octx.globalCompositeOperation = 'source-over';
-        }
-      }
-      requestAnimationFrame(frame);
+/* ======================================================================
+   WebGL: chromatic aberration (the math of Figma's "Lens distortion" effect), blur from the bottom, fade
+   ====================================================================== */
+let gl = null, G = null, ctx2d = null;
+try { gl = cv.getContext('webgl', {premultipliedAlpha: true, alpha: true, antialias: false}); } catch (e) {}
+if (gl) { try { G = glInit(); } catch (e) { console.warn('[plumcat] webgl', e); gl = null; } }
+if (!gl) { ctx2d = cv.getContext('2d'); cv.classList.add('flat'); }
+
+function glInit() {
+  const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const AB = `precision highp float;
+uniform sampler2D T;uniform vec2 res,cover;uniform vec4 c1,c2;uniform float split,amount,chroma;
+vec4 S(vec2 p){vec2 uv=p/cover;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return vec4(0.);return texture2D(T,uv);}
+vec2 L(vec2 p,vec4 c,float k){vec2 d=p-c.xy;vec2 n=d/c.z;float d2=dot(n,n);return d*(1.+k*(d2+d2*d2))+c.xy;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
+  vec4 c=p.x<split?c1:c2;
+  float ch=(1.+abs(amount))*chroma;
+  vec4 acc=vec4(0.);float ws=0.;
+  for(int i=0;i<8;i++){
+    float fi=float(i)/7.-.5;float w=1.-abs(fi*2.);ws+=w;
+    if(w<=0.)continue;
+    vec4 r=S(L(p,c,amount+(fi+.5)*ch)),g=S(L(p,c,amount+fi*ch)),b=S(L(p,c,amount+(fi-.5)*ch));
+    float rs=r.a>.01?r.r/r.a:1.,gs=g.a>.01?g.g/g.a:1.,bs=b.a>.01?b.b/b.a:1.;
+    float a=max(max(r.a,g.a),b.a);
+    acc+=vec4(rs*a,gs*a,bs*a,a)*w;
+  }
+  gl_FragColor=acc/ws;
+}`;
+  const BL = `precision highp float;
+uniform sampler2D T;uniform vec2 res,dir;
+void main(){vec2 uv=gl_FragCoord.xy/res;
+  vec4 s=texture2D(T,uv)*.2270270270;
+  s+=(texture2D(T,uv+dir*1.3846153846)+texture2D(T,uv-dir*1.3846153846))*.3162162162;
+  s+=(texture2D(T,uv+dir*3.2307692308)+texture2D(T,uv-dir*3.2307692308))*.0702702703;
+  gl_FragColor=s;}`;
+  const FN = `precision highp float;
+uniform sampler2D S,B1,B2;uniform vec2 res;uniform vec3 bl,fd;uniform float side;
+void main(){vec2 uv=gl_FragCoord.xy/res;float y=res.y-gl_FragCoord.y,x=gl_FragCoord.x;
+  float t1=smoothstep(bl.x,bl.y,y),t2=smoothstep(bl.y,bl.z,y);
+  vec4 c=mix(mix(texture2D(S,uv),texture2D(B1,uv),t1),texture2D(B2,uv),t2);
+  float f=mix(1.,.3,smoothstep(fd.x,fd.y,y))*(1.-smoothstep(fd.y,fd.z,y));
+  if(side>0.)f*=smoothstep(0.,side,x)*smoothstep(res.x,res.x-side,x);
+  gl_FragColor=c*f;}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+    gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const U = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; U[nm] = gl.getUniformLocation(p, nm); }
+    return {p, U}; };
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const tex = (filter) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const target = () => ({t: tex(gl.LINEAR), f: gl.createFramebuffer(), w: 1, h: 1});
+  gl.disable(gl.BLEND);
+  return {ab: prog(AB), bl: prog(BL), fn: prog(FN), cats: tex(gl.NEAREST),
+          S: target(), B1h: target(), B1: target(), B2h: target(), B2: target()};
+}
+function glResize() {
+  const size = (T, w, h) => { T.w = Math.max(1, Math.round(w)); T.h = Math.max(1, Math.round(h));
+    gl.bindTexture(gl.TEXTURE_2D, T.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, T.w, T.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T.t, 0); };
+  size(G.S, cv.width, cv.height);
+  size(G.B1h, W / 3, H / 3); size(G.B1, W / 3, H / 3);
+  size(G.B2h, W / 8, H / 8); size(G.B2, W / 8, H / 8);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function pass(P, out, uniforms, inputs) {
+  gl.useProgram(P.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.f : null);
+  const w = out ? out.w : cv.width, h = out ? out.h : cv.height;
+  gl.viewport(0, 0, w, h);
+  let unit = 0;
+  for (const name in inputs) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, inputs[name]); gl.uniform1i(P.U[name], unit++); }
+  gl.uniform2f(P.U.res, w, h);
+  for (const name in uniforms) { const v = uniforms[name], loc = P.U[name]; if (!loc) continue;
+    if (typeof v === 'number') gl.uniform1f(loc, v); else if (v.length === 2) gl.uniform2fv(loc, v); else if (v.length === 3) gl.uniform3fv(loc, v); else gl.uniform4fv(loc, v); }
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+function render(base) {
+  drawLow(base);
+  if (!gl) {
+    ctx2d.setTransform(1, 0, 0, 1, 0, 0); ctx2d.clearRect(0, 0, cv.width, cv.height);
+    ctx2d.imageSmoothingEnabled = false;
+    const px = Math.max(3, Math.round(CFG.px * k * (mobile ? 1.25 : 1)));
+    ctx2d.drawImage(low, 0, 0, low.width * px * dpr, low.height * px * dpr);
+    return;
+  }
+  const px = Math.max(3, Math.round(CFG.px * k * (mobile ? 1.25 : 1)));
+  gl.bindTexture(gl.TEXTURE_2D, G.cats);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, low);
+  const D = dpr;
+  /* the low-res canvas covers (low.width*px) CSS px; map it onto the screen in device px */
+  const resLow = [low.width * px * D, low.height * px * D];
+  /* Figma: one effect per half of the ring, each centred left/right of the top, radius = half the diagonal */
+  const c1 = [(cx - .675 * R) * D, (cy - .496 * R) * D, .819 * R * D, 0];
+  const c2 = [(cx + .626 * R) * D, (cy - .446 * R) * D, .819 * R * D, 0];
+  passAb(resLow, c1, c2);
+  pass(G.bl, G.B1h, {dir: [3 / W, 0]}, {T: G.S.t});
+  pass(G.bl, G.B1, {dir: [0, 3 / H]}, {T: G.B1h.t});
+  pass(G.bl, G.B2h, {dir: [8 / W, 0]}, {T: G.B1.t});
+  pass(G.bl, G.B2, {dir: [0, 8 / H]}, {T: G.B2h.t});
+  const bl = [(cy - .7 * R) * D, (cy - .32 * R) * D, (cy - .02 * R) * D];
+  const fd = mobile ? [(cy - .6 * R) * D, (cy - .3 * R) * D, (cy - .05 * R) * D] : [(cy - .64 * R) * D, (cy - .24 * R) * D, (cy + .08 * R) * D];
+  pass(G.fn, null, {bl, fd, side: mobile ? W * .14 * D : 0}, {S: G.S.t, B1: G.B1.t, B2: G.B2.t});
+}
+/* aberration pass: the cat texture is sampled in "low-res space", so res here is the size it covers on screen */
+function passAb(resLow, c1, c2) {
+  const P = G.ab;
+  gl.useProgram(P.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, G.S.f);
+  gl.viewport(0, 0, G.S.w, G.S.h);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.cats); gl.uniform1i(P.U.T, 0);
+  /* gl_FragCoord is in screen device px: flip y with the target height, then divide by the size the texture covers */
+  gl.uniform2f(P.U.res, G.S.w, G.S.h); gl.uniform2f(P.U.cover, resLow[0], resLow[1]);
+  gl.uniform4fv(P.U.c1, c1); gl.uniform4fv(P.U.c2, c2);
+  gl.uniform1f(P.U.split, cx * dpr); gl.uniform1f(P.U.amount, CFG.amount); gl.uniform1f(P.U.chroma, CFG.chroma);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+/* ======================================================================
+   Spinning: scroll sets the speed, the ring can be grabbed and thrown; strobe = cats stay put, frames step
+   ====================================================================== */
+let theta = 0, omega = 0, dragging = false, lastA = 0, samples = [], lastKey = null, topIdx = -1;
+const local = e => { const r = stage.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+const angleAt = e => { const p = local(e); return Math.atan2(p.y - cy, p.x - cx); };
+const wrap = d => d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d;
+function onRing(e) {
+  if (e.target.closest && e.target.closest('a,button,input,textarea,label')) return false;
+  const p = local(e), d = Math.hypot(p.x - cx, p.y - cy);
+  return Math.abs(d - R) < R * .2 && p.y < cy - R * .3;
+}
+stage.addEventListener('pointerdown', e => {
+  if (e.button > 0 || !onRing(e)) return;
+  dragging = true; omega = 0; lastA = angleAt(e); samples = [{t: performance.now(), th: theta}];
+  stage.setPointerCapture(e.pointerId); stage.classList.add('dragging');
+  if (e.pointerType === 'mouse') e.preventDefault();
+});
+stage.addEventListener('pointermove', e => {
+  if (!dragging) { if (e.pointerType === 'mouse') stage.classList.toggle('grabbable', onRing(e)); return; }
+  const a = angleAt(e); theta += wrap(a - lastA); lastA = a;
+  const t = performance.now(); samples.push({t, th: theta});
+  while (samples.length > 2 && t - samples[0].t > 100) samples.shift();
+});
+const release = () => {
+  if (!dragging) return; dragging = false; stage.classList.remove('dragging');
+  const s0 = samples[0], s1 = samples[samples.length - 1], dt = (s1.t - s0.t) / 1000;
+  omega = dt > .008 && performance.now() - s1.t < 150 ? (s1.th - s0.th) / dt : 0;
+  omega = Math.max(-CFG.maxOmega, Math.min(CFG.maxOmega, omega));
+};
+stage.addEventListener('pointerup', release);
+stage.addEventListener('pointercancel', release);
+stage.addEventListener('pointerleave', () => stage.classList.remove('grabbable'));
+grip.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') omega += 2;
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') omega -= 2;
+  else if (e.key === ' ') omega *= .2;
+  else return;
+  e.preventDefault();
+});
+
+/* top cat: steps one frame per ring step (tape); a single picture for now */
+const topImgs = TOP_FRAMES.map(src => { const im = new Image(); im.src = src; return im; });
+function setTop(base) {
+  const n = TOP_FRAMES.length; if (n < 2) return;
+  const i = ((base % n) + n) % n;
+  if (i !== topIdx) { topIdx = i; topcat.src = TOP_FRAMES[i]; }
+}
+
+let last = performance.now(), visible = true, rpmShown = -1, prevTheta = 0, failed = false;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!laidOut) layout();
+  if (!visible || !laidOut) return;
+  try {
+    const tr = track.getBoundingClientRect(), span = Math.max(1, tr.height - innerHeight);
+    const prog = Math.min(1, Math.max(0, -tr.top / span));
+    const target = reduce ? 0 : CFG.scrollMax * Math.pow(Math.min(1, prog / CFG.scrollReach), CFG.scrollCurve);
+    if (!dragging) {
+      theta += omega * dt;
+      const rate = Math.abs(target) > Math.abs(omega) ? CFG.accel : CFG.friction;
+      omega = target + (omega - target) * Math.exp(-rate * dt);
+      if (Math.abs(omega) < .02 && target === 0) omega = 0;
     }
-
-    // Small WebGL helper: keeps the pixels where green dominates red (the Rive "detail" colour),
-    // with anti-aliased edges, painted in RIVE.detailColor. Returns null if WebGL is unavailable.
-    function makeDetailLayer() {
-      const c = document.createElement('canvas');
-      const gl = c.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true, antialias: false });
-      if (!gl) return null;
-      const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-      const fs = 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform vec3 col;' +
-        'void main(){vec4 c=texture2D(t,uv);float g=smoothstep(.15,.6,c.g-c.r);float a=c.a*g;gl_FragColor=vec4(col*a,a);}';
-      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-      const prog = gl.createProgram();
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-      gl.useProgram(prog);
-      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      const hex = RIVE.detailColor.replace('#', ''), rgb = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16) / 255);
-      gl.uniform3fv(gl.getUniformLocation(prog, 'col'), rgb);
-      gl.uniform1i(gl.getUniformLocation(prog, 't'), 0);
-      return {
-        render(source, w, h) {
-          if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-          gl.viewport(0, 0, w, h);
-          try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); } catch (e) { return null; }
-          gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          return c;
-        }
-      };
+    const delta = theta - prevTheta; prevTheta = theta;
+    const key = Math.round(theta / (TAU / M));
+    if (needDraw || key !== lastKey) {
+      needDraw = false; lastKey = key;
+      render(key); setTop(key);
     }
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !running && cat.classList.contains('rive-on')) { running = true; requestAnimationFrame(frame); }
-    }).observe(cat);
+    const rpm = Math.round(Math.abs(dragging ? delta / Math.max(dt, .001) : omega) * 60 / TAU);
+    if (rpm !== rpmShown) { rpmShown = rpm; grip.setAttribute('aria-valuenow', rpm); grip.setAttribute('aria-valuetext', rpm + ' rpm'); }
+  } catch (e) { needDraw = true; if (!failed) { failed = true; console.warn('[plumcat] frame not drawn', e); } }
+}
+new ResizeObserver(layout).observe(stage);
+new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) needDraw = true; }).observe(stage);
+if (gl) cv.addEventListener('webglcontextrestored', () => { G = glInit(); layout(); });
+layout();
+requestAnimationFrame(frame);
 
-    // Rive only hears the pointer over its own canvas: forward the page pointer to it,
-    // clamped to the canvas edge, so the head follows the cursor anywhere on the page.
-    const fwd = (type, e, clampIt) => {
-      const b = srcC.getBoundingClientRect();
-      let x = e.clientX, y = e.clientY;
-      const inside = x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
-      if (!inside && !clampIt) return;
-      x = Math.min(b.right - 1, Math.max(b.left + 1, x)); y = Math.min(b.bottom - 1, Math.max(b.top + 1, y));
-      srcC.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
-    };
-    // When the pointer leaves the window (or the window loses focus) the head eases back to the
-    // neutral pose: the forwarded pointer glides to the centre of the artboard. The glide crosses the
-    // head, so the hover input is held off — otherwise the HoverOn state would enlarge the cat.
-    // 'Number 1' is Rive's "pointer is active" flag: 0 = idle pose, 1 = follow the pointer. It is set once by
-    // a pointer listener, so after the return glide (which parks it at 0) we put it back ourselves.
-    let lastPt = null, homeRaf = 0, homed = null;
-    const smInput = name => (r && r.stateMachineInputs(RIVE.sm) || []).find(i => i.name === name);
-    const stopHome = () => { if (homeRaf) { cancelAnimationFrame(homeRaf); homeRaf = 0; } };
-    const goHome = () => {
-      stopHome();
-      const b = srcC.getBoundingClientRect();
-      const tx = b.left + b.width / 2, ty = b.top + b.height / 2;
-      const from = lastPt || [tx, ty], t0 = performance.now(), dur = 900;
-      const hover = smInput('isHover?'), zone = smInput('Number 1');
-      if (zone && homed === null) homed = zone.value;                               // remember the follow flag
-      const step = now => {
-        const k = Math.min(1, (now - t0) / dur);
-        const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;           // ease-in-out (Rive adds its own lag)
-        const x = from[0] + (tx - from[0]) * e, y = from[1] + (ty - from[1]) * e;
-        srcC.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }));
-        if (hover) hover.value = false;
-        if (zone) zone.value = 0;                                                     // the value it has at rest
-        lastPt = [x, y];
-        homeRaf = k < 1 ? requestAnimationFrame(step) : 0;
-      };
-      homeRaf = requestAnimationFrame(step);
-    };
-    addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      stopHome(); lastPt = [e.clientX, e.clientY];
-      if (homed !== null) {                                                         // pointer is back: follow again
-        const zone = smInput('Number 1');
-        if (zone) zone.value = homed || 1;
-        homed = null;
-      }
-      fwd('mousemove', e, true);
-    }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', goHome);
-    document.addEventListener('mouseout', e => { if (!e.relatedTarget) goHome(); });
-    addEventListener('blur', goHome);
-    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') fwd('mousedown', e, false); }, { passive: true });
-    addEventListener('pointerup', e => { if (e.pointerType === 'mouse') fwd('mouseup', e, false); }, { passive: true });
-    new ResizeObserver(size).observe(cat);
+/* ======================================================================
+   Contact form — Web3Forms (paste the access key below); without a key it opens an email instead
+   ====================================================================== */
+const WEB3FORMS_KEY = '';
+const form = $('#form'), statusEl = $('#status'), sendBtn = form.querySelector('.send');
+const setStatus = (msg, cls) => { statusEl.textContent = msg; statusEl.className = 'status' + (cls ? ' ' + cls : ''); };
+function check(el) {
+  const f = el.closest('.field'); let msg = '';
+  if (el.required && !el.value.trim()) msg = 'Required';
+  else if (el.type === 'email' && el.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) msg = 'Check the email address';
+  f.classList.toggle('err', !!msg);
+  let m = f.querySelector('.msg'); if (msg && !m) { m = document.createElement('span'); m.className = 'msg'; f.appendChild(m); }
+  if (m) m.textContent = msg;
+  el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  return !msg;
+}
+form.addEventListener('input', e => { if (e.target.closest('.field.err')) check(e.target); });
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const els = [...form.querySelectorAll('input:not(.hp),textarea')];
+  const ok = els.map(check).every(Boolean);
+  if (!ok) { els.find(el => el.getAttribute('aria-invalid') === 'true').focus(); setStatus(''); return; }
+  const data = Object.fromEntries(new FormData(form));
+  if (data.botcheck) return;
+  if (!WEB3FORMS_KEY) {
+    const body = `${data.message}\n\n— ${data.name}${data.role ? ', ' + data.role : ''}${data.organisation ? ', ' + data.organisation : ''}\n${data.email}`;
+    location.href = 'mailto:info@plumcat.com?subject=' + encodeURIComponent('Hello from ' + data.name) + '&body=' + encodeURIComponent(body);
+    return;
   }
-
-  // Subtle scroll parallax on the case image
-  const media = document.getElementById('case-media');
-  const img = media && media.querySelector('img');
-  if (media && img && !reduce) {
-    let pending = false;
-    const update = () => {
-      pending = false;
-      const r = media.getBoundingClientRect();
-      const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -1..1 around centre
-      img.style.setProperty('--py', (Math.max(-1, Math.min(1, p)) * -14).toFixed(1) + 'px');
-    };
-    addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
+  sendBtn.disabled = true; sendBtn.textContent = 'SENDING…'; setStatus('');
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({access_key: WEB3FORMS_KEY, subject: 'Plumcat — new message from ' + data.name, from_name: 'plumcat.com', ...data})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.success === false) throw new Error(j.message || r.status);
+    form.reset(); setStatus('Thanks! We’ll get back to you soon.', 'ok'); sendBtn.textContent = 'SENT';
+    setTimeout(() => { sendBtn.textContent = 'SEND'; sendBtn.disabled = false; }, 4000);
+  } catch (err) {
+    setStatus('Something went wrong. Write to us at info@plumcat.com', 'bad');
+    sendBtn.textContent = 'SEND'; sendBtn.disabled = false;
   }
+});
 }
 </script>
 </body>
