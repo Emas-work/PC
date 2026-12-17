@@ -73,10 +73,10 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 /* the 1440x900 Figma frame, scaled by --u and centred in the screen */
 .frame{position:absolute;z-index:3;left:50%;top:50%;width:calc(1440 * var(--u));height:calc(900 * var(--u));translate:-50% -50%;pointer-events:none}
 .frame>*{pointer-events:auto}
-.headline{position:absolute;left:0;right:0;top:calc(392 * var(--u));margin:0;text-align:center;color:var(--ink);
+.headline{position:absolute;left:0;right:0;top:calc(432 * var(--u));margin:0;text-align:center;color:var(--ink);
   font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none}
 .headline span{display:block;white-space:nowrap}
-.cta{position:absolute;left:50%;top:calc(514 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
+.cta{position:absolute;left:50%;top:calc(554 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
   padding:10px 15px;border-radius:4px;background:var(--accent);color:#fff;
   font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;
   transition:background-color .2s ease-out,transform .12s ease-out}
@@ -450,7 +450,7 @@ function layout() {
   } else {
     /* the ring wraps over the headline like on desktop; the block (ring + headline + CTA) is centred in the screen */
     R = Math.min(W * .64, H * .34);
-    const pad = R * .14, slot = Math.round(pad + R * (1 - Math.cos(TAU / M)) + R * .3);
+    const pad = R * .14, slot = Math.round(pad + R * (1 - Math.cos(TAU / M)) + R * .38);
     frameEl.style.setProperty('--slot', slot + 'px');
     const sl = frameEl.querySelector('.ring-slot').getBoundingClientRect(), s = stage.getBoundingClientRect();
     cx = W / 2; cy = sl.top - s.top + pad + R;
@@ -495,9 +495,9 @@ function drawLow(base) {
   lctx.fillStyle = COL.cat;
   for (let i = 0; i < M / 4; i++) {
     lctx.save();
-    lctx.translate(cx, cy); lctx.rotate((2 + 4 * i + step) * a); lctx.translate(0, -R * 1.13);
+    lctx.translate(cx, cy); lctx.rotate((2 + 4 * i + step) * a); lctx.translate(0, -R * 1.19);
     lctx.scale(s, s);
-    lctx.beginPath(); if (lctx.roundRect) lctx.roundRect(-10.5, -17.5, 21, 35, 7); else lctx.rect(-10.5, -17.5, 21, 35);   // ~3 x 5 cat pixels
+    lctx.beginPath(); if (lctx.roundRect) lctx.roundRect(-7, -11.5, 14, 23, 5); else lctx.rect(-7, -11.5, 14, 23);   // ~2 x 3 cat pixels
     lctx.fill();
     lctx.restore();
   }
