@@ -41,7 +41,7 @@ a{color:inherit}
 
 /* ---------- HERO: pinned for a while, scrolling spins the ring ---------- */
 .track{--pin:1.3;position:relative;height:calc(100vh + var(--pin) * 100vh);height:calc(100svh + var(--pin) * 100svh)}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#d9d9d9;touch-action:pan-y pinch-zoom}
+.stage{position:fixed;z-index:0;top:0;left:0;right:0;height:100vh;height:100svh;overflow:hidden;background:#d9d9d9;touch-action:pan-y pinch-zoom}
 .hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center top;pointer-events:none}
 .hero-grain{position:absolute;inset:-100%;z-index:0;pointer-events:none;
   background:url("assets/grain.png") repeat;background-size:256px 256px;
@@ -51,19 +51,25 @@ a{color:inherit}
   30%{transform:translate(6%,-11%)}40%{transform:translate(-3%,13%)}50%{transform:translate(-14%,-3%)}
   60%{transform:translate(11%,6%)}70%{transform:translate(3%,-14%)}80%{transform:translate(-9%,9%)}
   90%{transform:translate(13%,-5%)}100%{transform:translate(0,0)}}
-#cats,#ticks{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;pointer-events:none}
+#cats{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;pointer-events:none}
 /* fallback without WebGL: fade the lower part of the ring with a mask */
 #cats.flat{-webkit-mask:linear-gradient(#000 45%,rgba(0,0,0,.3) 75%,transparent 95%);mask:linear-gradient(#000 45%,rgba(0,0,0,.3) 75%,transparent 95%)}
 .topcat{position:absolute;z-index:2;left:0;top:0;width:0;height:auto;pointer-events:none;max-width:none}
 .grip{position:absolute;z-index:2;left:0;top:0;border-radius:50%;pointer-events:none;outline:none}
 .grip:focus-visible{box-shadow:0 0 0 3px var(--accent)}
 
-.nav{position:absolute;inset:0 0 auto 0;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;padding:40px var(--edge)}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:flex-start;justify-content:space-between;padding:40px var(--edge);pointer-events:none}
+.nav>*{pointer-events:auto}
+.brand img{transition:filter .25s ease-out}
+.brand span{transition:color .25s ease-out}
+.nav.on-dark .brand img{filter:invert(1)}
+.nav.on-dark .brand span{color:#fff}
 .brand{display:flex;align-items:center;gap:10.7px;text-decoration:none}
 .brand img{width:33px;height:33px}
 .brand span{font:600 21px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:var(--ink)}
 .brand:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 
+main{position:relative;z-index:2}   /* the rest of the page slides over the fixed hero */
 /* the 1440x900 Figma frame, scaled by --u and centred in the screen */
 .frame{position:absolute;z-index:3;left:50%;top:50%;width:calc(1440 * var(--u));height:calc(900 * var(--u));translate:-50% -50%;pointer-events:none}
 .frame>*{pointer-events:auto}
@@ -86,8 +92,8 @@ a{color:inherit}
 .ring-slot{display:none}
 
 /* intro: the ring comes first, then the words (JS adds .ready, then .text-in) */
-.js #cats,.js #ticks,.js .topcat{opacity:0}
-.js .stage.ready #cats,.js .stage.ready #ticks,.js .stage.ready .topcat{opacity:1;transition:opacity 1.1s var(--ease-out)}
+.js #cats,.js .topcat{opacity:0}
+.js .stage.ready #cats,.js .stage.ready .topcat{opacity:1;transition:opacity 1.1s var(--ease-out)}
 .js .headline,.js .cta,.js .labels li{opacity:0;transform:translateY(12px)}
 .js .stage.text-in .headline,.js .stage.text-in .cta,.js .stage.text-in .labels li{opacity:1;transform:none;
   transition:opacity .9s var(--ease-out),transform .9s var(--ease-out),background-color .2s ease-out}
@@ -203,7 +209,7 @@ html.is-loading{overflow:hidden}
   .fields{grid-template-columns:1fr;row-gap:24px}
 }
 @media (prefers-reduced-motion:reduce){
-  .js #cats,.js #ticks,.js .topcat,.js .headline,.js .cta,.js .labels li,.js .clients>p,.js .logos li{opacity:1;transform:none;transition:none}
+  .js #cats,.js .topcat,.js .headline,.js .cta,.js .labels li,.js .clients>p,.js .logos li{opacity:1;transform:none;transition:none}
   .hero-grain{animation:none}
   .px8 i{animation:none}
   .px8 .b{transform:translate(calc(var(--sx) * .5 * var(--u)),calc(var(--sy) * .5 * var(--u)))}
@@ -217,22 +223,22 @@ html.is-loading{overflow:hidden}
   <div class="px8" aria-hidden="true"><i class="b tl"></i><i class="b tr"></i><i class="b br"></i><i class="b bl"></i><i class="a tl"></i><i class="a tr"></i><i class="a br"></i><i class="a bl"></i></div>
 </div>
 
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Plumcat — home">
+    <img src="assets/logo-mark.svg" width="33" height="33" alt="">
+    <span>PLUMCAT</span>
+  </a>
+</header>
+
 <div class="track" id="top">
   <section class="stage" id="stage" aria-labelledby="hero-title">
     <img class="hero-bg" id="hero-bg" src="assets/hero-bg4.jpg" srcset="assets/hero-bg4-1x.jpg 1440w, assets/hero-bg4.jpg 2880w" sizes="100vw" width="2880" height="1800" alt="" aria-hidden="true">
     <div class="hero-grain" aria-hidden="true"></div>
     <canvas id="cats" aria-hidden="true"></canvas>
-    <canvas id="ticks" aria-hidden="true"></canvas>
     <!-- the cat on top stays in place and steps through its 12 frames with the ring (TOP_FRAMES) -->
     <img class="topcat" id="topcat" src="assets/cat-top-07.webp" width="600" height="401" alt="" aria-hidden="true">
     <div class="grip" id="grip" tabindex="0" role="slider" aria-label="Cat wheel: drag to spin, arrow keys speed it up, space brakes" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0" aria-valuetext="0 rpm"></div>
 
-    <header class="nav">
-      <a class="brand" href="#top" aria-label="Plumcat — home">
-        <img src="assets/logo-mark.svg" width="33" height="33" alt="">
-        <span>PLUMCAT</span>
-      </a>
-    </header>
 
     <div class="frame" id="frame">
       <div class="ring-slot" aria-hidden="true"></div>
@@ -330,7 +336,7 @@ const COL = {cat: '#15151b', far: '#6e6e78', eye: '#b4b4bd'};
 const TAU = Math.PI * 2;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
-const stage = $('#stage'), track = $('#top'), cv = $('#cats'), tk = $('#ticks'), frameEl = $('#frame'), topcat = $('#topcat'), grip = $('#grip');
+const stage = $('#stage'), track = $('#top'), cv = $('#cats'), mainEl = document.querySelector('main'), nav = $('#nav'), band = document.querySelector('.clients-band'), frameEl = $('#frame'), topcat = $('#topcat'), grip = $('#grip');
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* ======================================================================
@@ -455,7 +461,6 @@ function layout() {
   Object.assign(topcat.style, {width: tw + 'px', left: (cx - tw * .518) + 'px', top: (cy - R - th * .481) + 'px'});
   Object.assign(grip.style, {left: (cx - R * 1.1) + 'px', top: (cy - R * 1.12) + 'px', width: R * 2.2 + 'px', height: R * 2.2 + 'px'});
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  tk.width = cv.width; tk.height = cv.height;
   if (gl) glResize();
   laidOut = true;
 }
@@ -483,6 +488,17 @@ function drawLow(base) {
     const minX = P.dx - 1 - 66 * P.st, maxX = Math.max(P.F[0] + 4, P.dx - 1 + 60 * P.st);
     lctx.scale(s, s); lctx.translate(-(minX + maxX) / 2, 44 + P.y);
     drawPose(lctx, P, COL);
+    lctx.restore();
+  }
+  /* markers: one every 4 cats, just above them; pixelated like the cats, they jump one cat per ring step */
+  const step = Math.round(base);
+  lctx.fillStyle = COL.cat;
+  for (let i = 0; i < M / 4; i++) {
+    lctx.save();
+    lctx.translate(cx, cy); lctx.rotate((2 + 4 * i + step) * a); lctx.translate(0, -R * 1.13);
+    lctx.scale(s, s);
+    lctx.beginPath(); if (lctx.roundRect) lctx.roundRect(-10.5, -17.5, 21, 35, 7); else lctx.rect(-10.5, -17.5, 21, 35);   // ~3 x 5 cat pixels
+    lctx.fill();
     lctx.restore();
   }
   /* hard edges: a pixel is either there or not */
@@ -670,38 +686,13 @@ function setTop(base) {
   if (i !== topIdx) { topIdx = i; topcat.src = TOP_FRAMES[i]; }
 }
 
-/* markers: one every 4 cats, between them, just outside the ring; same fade and blur as the cats */
-const tctx = tk.getContext('2d');
-const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const fadeAt = y => { const f = mobile ? [cy - .6 * R, cy - .3 * R, cy - .05 * R] : [cy - .6 * R, cy - .15 * R, cy + .14 * R];
-  return (1 - .55 * ss(f[0], f[1], y)) * (1 - ss(f[1], f[2], y)); };
-const blurAt = y => 6 * ss(cy - .6 * R, cy - .18 * R, y) + 11 * ss(cy - .18 * R, cy + .2 * R, y);
-function drawTicks(th) {
-  tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, tk.width, tk.height);
-  tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const a = TAU / M, rr = R * 1.13, L = 27 * k, Wd = 15 * k;
-  tctx.fillStyle = COL.cat;
-  for (let i = 0; i < M / 4; i++) {
-    const ang = (2 + 4 * i) * a + th, x = cx + rr * Math.sin(ang), y = cy - rr * Math.cos(ang);
-    let f = fadeAt(y);
-    if (mobile) f *= ss(0, W * .14, x) * ss(W, W * .86, x);
-    if (f < .01 || x < -L || x > W + L) continue;
-    const b = blurAt(y);
-    tctx.filter = b > .3 ? `blur(${b.toFixed(1)}px)` : 'none';
-    tctx.globalAlpha = f;
-    tctx.save(); tctx.translate(x, y); tctx.rotate(ang);
-    tctx.beginPath();
-    if (tctx.roundRect) tctx.roundRect(-Wd / 2, -L / 2, Wd, L, Wd / 2); else tctx.rect(-Wd / 2, -L / 2, Wd, L);
-    tctx.fill(); tctx.restore();
-  }
-  tctx.filter = 'none'; tctx.globalAlpha = 1;
-}
-
-let last = performance.now(), visible = true, rpmShown = -1, prevTheta = 0, lastTicks = null, failed = false;
+let last = performance.now(), visible = true, covered = false, rpmShown = -1, prevTheta = 0, failed = false;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (!laidOut) layout();
+  const cov = mainEl.getBoundingClientRect().top <= 0;       // hero completely under the rest of the page
+  if (cov !== covered) { covered = cov; stage.style.visibility = cov ? 'hidden' : ''; if (!cov) needDraw = true; }
   if (!visible || !laidOut) return;
   try {
     /* scroll -> angle: the whole pinned stretch turns the ring CFG.turns times (and it keeps turning while the hero leaves) */
@@ -715,6 +706,7 @@ function frame(now) {
       if (Math.abs(omega) < .02) omega = 0;
     }
     theta = thetaS + thetaU;
+    if (covered) return;
     const delta = theta - prevTheta; prevTheta = theta;
     /* strobe in quarter steps: in-between poses keep slow turns from looking stuck */
     const q = 4, key = Math.round(theta / (TAU / M) * q);
@@ -722,14 +714,16 @@ function frame(now) {
       lastKey = key;
       render(key / q); setTop(Math.round(key / q));
     }
-    if (needDraw || lastTicks === null || Math.abs(theta - lastTicks) > 1e-4) { lastTicks = theta; drawTicks(theta); }
     needDraw = false;
     const rpm = Math.round(Math.abs(delta / Math.max(dt, .001)) * 60 / TAU);
     if (rpm !== rpmShown) { rpmShown = rpm; grip.setAttribute('aria-valuenow', rpm); grip.setAttribute('aria-valuetext', rpm + ' rpm'); }
   } catch (e) { needDraw = true; if (!failed) { failed = true; console.warn('[plumcat] frame not drawn', e); } }
 }
+/* the fixed logo turns light while it is over the dark clients band */
+const navTone = () => { const r = band.getBoundingClientRect(), y = nav.querySelector('.brand').getBoundingClientRect(), mid = y.top + y.height / 2;
+  nav.classList.toggle('on-dark', r.top <= mid && r.bottom >= mid); };
+addEventListener('scroll', navTone, {passive: true}); addEventListener('resize', navTone); navTone();
 new ResizeObserver(layout).observe(stage);
-new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) needDraw = true; }).observe(stage);
 if (gl) cv.addEventListener('webglcontextrestored', () => { G = glInit(); layout(); });
 layout();
 requestAnimationFrame(frame);
