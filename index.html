@@ -490,16 +490,13 @@ function drawLow(base) {
     drawPose(lctx, P, COL);
     lctx.restore();
   }
-  /* markers: one every 4 cats, just above them; pixelated like the cats, they jump one cat per ring step */
+  /* markers: one every 4 cats, just above them; a 2 x 2 square of cat pixels, they jump one cat per ring step */
   const step = Math.round(base);
+  lctx.setTransform(1, 0, 0, 1, 0, 0);
   lctx.fillStyle = COL.cat;
   for (let i = 0; i < M / 4; i++) {
-    lctx.save();
-    lctx.translate(cx, cy); lctx.rotate((2 + 4 * i + step) * a); lctx.translate(0, -R * 1.19);
-    lctx.scale(s, s);
-    lctx.beginPath(); if (lctx.roundRect) lctx.roundRect(-7, -11.5, 14, 23, 5); else lctx.rect(-7, -11.5, 14, 23);   // ~2 x 3 cat pixels
-    lctx.fill();
-    lctx.restore();
+    const ang = (2 + 4 * i + step) * a, x = cx + R * 1.19 * Math.sin(ang), y = cy - R * 1.19 * Math.cos(ang);
+    lctx.fillRect(Math.round(x / px) - 1, Math.round(y / px) - 1, 2, 2);
   }
   /* hard edges: a pixel is either there or not */
   const img = lctx.getImageData(0, 0, nw, nh), d = img.data;
