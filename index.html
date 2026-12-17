@@ -664,7 +664,7 @@ grip.addEventListener('keydown', e => {
 const topImgs = TOP_FRAMES.map(src => { const im = new Image(); im.src = src; return im; });
 function setTop(base) {
   const n = TOP_FRAMES.length; if (n < 2) return;
-  const i = ((base % n) + n) % n;
+  const i = (((base + CFG.N / 2) % n) + n) % n;    // with 12 frames: at rest the top cat shows frame 07 (in the air), like the ring
   if (i !== topIdx) { topIdx = i; topcat.src = TOP_FRAMES[i]; }
 }
 
