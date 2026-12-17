@@ -115,7 +115,7 @@ a{color:inherit}
 .eyebrow{margin:0 0 8px;font:400 12px/1 var(--mono);color:var(--muted);opacity:.8}
 .contact h2{margin:0 0 16px;font:700 31px/1.2 var(--mono);letter-spacing:-.01em}
 .contact-body{margin:0;font-size:15px;line-height:1.5}
-.mail{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:11px 12px;border:1px solid var(--ink);border-radius:26px;
+.mail{align-self:flex-start;margin-top:auto;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:11px 12px;border:1px solid var(--ink);border-radius:26px;
   font:400 15px/1 var(--mono);text-decoration:none;transition:background-color .2s,color .2s}
 .mail:hover{background:var(--ink);color:#fff}
 .mail:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -267,7 +267,7 @@ html.is-loading{overflow:hidden}
         <h2 id="contact-title">Hello there!</h2>
         <p class="contact-body">We craft high-end animated content from scratch — explainers, brand films, web animations and more</p>
       </div>
-      <a class="mail" href="mailto:info@plumcat.com">info@plumcat.com</a>
+      <button class="mail" type="button" id="mail" data-copy="info@plumcat.com" title="Copy" aria-live="polite">info@plumcat.com</button>
     </div>
 
     <form class="form" id="form" novalidate>
@@ -739,6 +739,21 @@ function walkPose(p) {
   const tick = t => { if (!on) return; requestAnimationFrame(tick); if (t - lastT < 90) return; lastT = t; f = (f + 1) % FN; draw(); };
   draw();
   if (!reduce) new IntersectionObserver(es => { const was = on; on = es[0].isIntersecting; if (on && !was) requestAnimationFrame(tick); }).observe(fc);
+}
+
+/* the email pill copies the address instead of opening a mail app */
+{
+  const btn = $('#mail'), addr = btn.dataset.copy; let t;
+  btn.addEventListener('click', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(addr); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = addr; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+    }
+    btn.style.width = btn.offsetWidth + 'px';
+    btn.textContent = ok ? 'Copied!' : addr;
+    clearTimeout(t); t = setTimeout(() => { btn.textContent = addr; btn.style.width = ''; }, 1600);
+  });
 }
 
 /* ======================================================================
