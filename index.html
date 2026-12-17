@@ -96,7 +96,7 @@ a{color:inherit}
 .js .stage.text-in .labels li{transition-delay:calc(.3s + var(--i) * 70ms)}
 
 /* ---------- CLIENTS ---------- */
-.clients-band{background:var(--ink);color:#fff;padding:88px var(--edge);display:flex;justify-content:center}
+.clients-band{background:var(--ink);color:#fff;padding:227px var(--edge);display:flex;justify-content:center}   /* 557px: twice the Figma height */
 .clients{display:flex;flex-direction:column;align-items:center;gap:19px;text-align:center}
 .clients p{margin:0;font:400 15px/1.2 var(--mono);letter-spacing:.015em}
 .logos{display:flex;align-items:flex-start;gap:50px;list-style:none;margin:0;padding:0}
@@ -110,12 +110,13 @@ a{color:inherit}
 /* ---------- CONTACT ---------- */
 /* contact + footer = one screen: the CTA brings the contact section to the very top */
 .last{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#fff}
-.contact{flex:1 0 auto;background:#fff;padding:40px var(--edge);min-height:389px;display:flex;justify-content:space-between;gap:48px;scroll-margin-top:0}
+/* text column as tall as the form: the email sits under the paragraph, level with SEND */
+.contact{flex:1 0 auto;background:#fff;padding:170px var(--edge) 40px;display:grid;grid-template-columns:463.5px 522px;justify-content:space-between;align-content:start;align-items:stretch;column-gap:48px;row-gap:56px;scroll-margin-top:0}
 .contact-intro{width:463.5px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
 .eyebrow{margin:0 0 8px;font:400 12px/1 var(--mono);color:var(--muted);opacity:.8}
 .contact h2{margin:0 0 16px;font:700 31px/1.2 var(--mono);letter-spacing:-.01em}
 .contact-body{margin:0;font-size:15px;line-height:1.5}
-.mail{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:11px 12px;border:1px solid var(--ink);border-radius:26px;
+.mail{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-width:168px;padding:11px 12px;border:1px solid var(--ink);border-radius:26px;
   font:400 15px/1 var(--mono);text-decoration:none;transition:background-color .2s,color .2s}
 .mail:hover{background:var(--ink);color:#fff}
 .mail:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -172,9 +173,14 @@ html.is-loading{overflow:hidden}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:1100px){
-  .contact{flex-direction:column;gap:56px}
+  .contact{grid-template-columns:minmax(0,640px);justify-content:start}
   .contact-intro{width:100%;max-width:520px;gap:28px}
-  .form{width:100%;max-width:640px}
+  .form{width:100%}
+  /* footer stacks before the tagline can run into the cat */
+  .footer{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;padding:40px 20px 0}
+  .footer p{margin:0;white-space:normal}
+  .footer p:last-child{text-align:center}
+  .foot-cat{order:3}
 }
 @media (max-width:760px){
   .nav{padding:24px 20px}
@@ -189,16 +195,12 @@ html.is-loading{overflow:hidden}
   .labels{bottom:auto;margin-top:32px;grid-template-columns:auto;justify-items:center;row-gap:6px}
   .labels li:nth-child(3n+1){text-align:center}
   .labels .sep{display:none}
-  .clients-band{padding:64px 20px}
+  .clients-band{padding:128px 20px}
   .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:22px 40px}
   .clients .tagline{max-width:30ch;line-height:1.4}
   .contact{padding:56px 20px 40px}
   .contact h2{font-size:27px}
   .fields{grid-template-columns:1fr;row-gap:24px}
-  .footer{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;padding:40px 20px 0}
-  .footer p{margin:0;white-space:normal}
-  .footer p:last-child{text-align:center}
-  .foot-cat{order:3}
 }
 @media (prefers-reduced-motion:reduce){
   .js #cats,.js .topcat,.js .headline,.js .cta,.js .labels li,.js .clients>p,.js .logos li{opacity:1;transform:none;transition:none}
