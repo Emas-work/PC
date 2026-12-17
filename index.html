@@ -72,18 +72,18 @@ a{color:inherit}
   font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none}
 .headline span{display:block;white-space:nowrap}
 .cta{position:absolute;left:50%;top:calc(514 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
-  padding:calc(10 * var(--u)) calc(15 * var(--u));border-radius:calc(4 * var(--u));background:var(--accent);color:#fff;
-  font:400 calc(15 * var(--u))/1 var(--mono);text-decoration:none;white-space:nowrap;
+  padding:10px 15px;border-radius:4px;background:var(--accent);color:#fff;
+  font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;
   transition:background-color .2s ease-out,transform .12s ease-out}
 .cta:hover{background:var(--accent-hover)}
 .cta:active{transform:translateY(1px)}
 .cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* services: two rows, centred on a column of small squares */
-.labels{position:absolute;left:0;right:0;top:calc(818 * var(--u));display:grid;grid-template-columns:auto calc(5 * var(--u)) auto;
-  justify-content:center;align-items:center;column-gap:calc(15 * var(--u));row-gap:calc(11 * var(--u));margin:0;padding:0;list-style:none;
-  font:500 calc(15 * var(--u))/1.2 var(--mono);letter-spacing:.015em;color:var(--ink);white-space:nowrap}
+.labels{position:absolute;left:0;right:0;bottom:calc(35 * var(--u));display:grid;grid-template-columns:auto 5px auto;
+  justify-content:center;align-items:center;column-gap:15px;row-gap:11px;margin:0;padding:0;list-style:none;
+  font:500 15px/1.2 var(--mono);letter-spacing:.015em;color:var(--ink);white-space:nowrap}
 .labels li:nth-child(3n+1){text-align:right}
-.labels .sep{width:calc(5 * var(--u));height:calc(5 * var(--u));background:var(--ink)}
+.labels .sep{width:5px;height:5px;background:var(--ink)}
 .ring-slot{display:none}
 
 /* intro: the ring comes first, then the words (JS adds .ready, then .text-in) */
@@ -182,9 +182,11 @@ html.is-loading{overflow:hidden}
   .ring-slot{display:block;flex:none;height:var(--slot,140px);margin-top:auto}
   .headline,.cta,.labels{position:relative;left:auto;right:auto;top:auto;translate:none}
   .headline{font-size:min(9.4vw,44px)}
-  .cta{margin:22px 0 auto;padding:10px 15px;border-radius:4px;font-size:15px}
-  .labels{margin-top:32px;grid-template-columns:auto 4px auto;column-gap:8px;row-gap:9px;font-size:min(2.85vw,13px)}
-  .labels .sep{width:4px;height:4px}
+  .cta{margin:22px 0 auto}
+  /* same 15px as on desktop: one service per line */
+  .labels{bottom:auto;margin-top:32px;grid-template-columns:auto;justify-items:center;row-gap:6px}
+  .labels li:nth-child(3n+1){text-align:center}
+  .labels .sep{display:none}
   .clients-band{padding:64px 20px}
   .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:22px 40px}
   .clients .tagline{max-width:30ch;line-height:1.4}
@@ -305,11 +307,11 @@ html.is-loading{overflow:hidden}
    Settings
    ====================================================================== */
 const CFG = {
-  M: 24, Mmobile: 16,   // cats on the ring (the top one included)
-  perCycle: 8, perCycleMobile: 8, // one jump cycle spans this many cats (M must divide by it for a seamless ring)
+  M: 20, Mmobile: 16,   // cats on the ring (the top one included)
+  perCycle: 10, perCycleMobile: 8, // one jump cycle spans this many cats (M must divide by it for a seamless ring)
   N: 12,                // frames in the jump cycle
   px: 7,                // pixel size at the 1440 frame
-  chroma: .011,         // Figma "Lens distortion" (aberration .03 there): tuned so the fringes are as thin as in the Figma render
+  chroma: .03,          // Figma "Lens distortion": aberration .03, distortion 0; only on the lower part of the ring (none at the top), up to 3x towards the bottom
   amount: 0,
   scrollMax: 6.5,       // rad/s at full scroll speed
   scrollReach: .45, scrollCurve: .7, accel: 7, friction: .45, maxOmega: 60
@@ -441,7 +443,7 @@ function layout() {
   k = R / 609;
   /* top cat: 193 x 108 at the 1440 frame, its middle on the ring */
   const tw = 193 * k * (mobile ? 1.15 : 1), th = tw * 324 / 580;
-  Object.assign(topcat.style, {width: tw + 'px', left: (cx - tw / 2) + 'px', top: (cy - R - th / 2) + 'px'});
+  Object.assign(topcat.style, {width: tw + 'px', left: (cx - tw * .509) + 'px', top: (cy - R - th * .5) + 'px'});
   Object.assign(grip.style, {left: (cx - R * 1.1) + 'px', top: (cy - R * 1.12) + 'px', width: R * 2.2 + 'px', height: R * 2.2 + 'px'});
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   if (gl) glResize();
@@ -468,7 +470,8 @@ function drawLow(base) {
     lctx.save();
     /* the middle of the body sits on the ring (R = 609 at the 1440 frame, as in Figma) */
     lctx.translate(cx, cy); lctx.rotate(j * a); lctx.translate(0, -R);
-    lctx.scale(s, s); lctx.translate(-(P.dx - 1) - 6, 44 + P.y);
+    const minX = P.dx - 1 - 66 * P.st, maxX = Math.max(P.F[0] + 4, P.dx - 1 + 60 * P.st);
+    lctx.scale(s, s); lctx.translate(-(minX + maxX) / 2, 44 + P.y);
     drawPose(lctx, P, COL);
     lctx.restore();
   }
@@ -490,13 +493,13 @@ if (!gl) { ctx2d = cv.getContext('2d'); cv.classList.add('flat'); }
 function glInit() {
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const AB = `precision highp float;
-uniform sampler2D T;uniform vec2 res,cover;uniform vec4 c1,c2;uniform float split,amount,chroma;
+uniform sampler2D T;uniform vec2 res,cover,aby;uniform vec4 c1,c2;uniform float split,amount,chroma;
 vec4 S(vec2 p){vec2 uv=p/cover;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return vec4(0.);return texture2D(T,uv);}
 vec2 L(vec2 p,vec4 c,float k){vec2 d=p-c.xy;vec2 n=d/c.z;float d2=dot(n,n);return d*(1.+k*(d2+d2*d2))+c.xy;}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
   vec4 c=p.x<split?c1:c2;
-  float ch=(1.+abs(amount))*chroma;
+  float ch=(1.+abs(amount))*chroma*3.*smoothstep(aby.x,aby.y,p.y);
   vec4 acc=vec4(0.);float ws=0.;
   for(int i=0;i<8;i++){
     float fi=float(i)/7.-.5;float w=1.-abs(fi*2.);ws+=w;
@@ -520,7 +523,7 @@ uniform sampler2D S,B1,B2;uniform vec2 res;uniform vec3 bl,fd;uniform float side
 void main(){vec2 uv=gl_FragCoord.xy/res;float y=res.y-gl_FragCoord.y,x=gl_FragCoord.x;
   float t1=smoothstep(bl.x,bl.y,y),t2=smoothstep(bl.y,bl.z,y);
   vec4 c=mix(mix(texture2D(S,uv),texture2D(B1,uv),t1),texture2D(B2,uv),t2);
-  float f=mix(1.,.3,smoothstep(fd.x,fd.y,y))*(1.-smoothstep(fd.y,fd.z,y));
+  float f=mix(1.,.45,smoothstep(fd.x,fd.y,y))*(1.-smoothstep(fd.y,fd.z,y));
   if(side>0.)f*=smoothstep(0.,side,x)*smoothstep(res.x,res.x-side,x);
   gl_FragColor=c*f;}`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -586,8 +589,8 @@ function render(base) {
   pass(G.bl, G.B1, {dir: [0, 3 / H]}, {T: G.B1h.t});
   pass(G.bl, G.B2h, {dir: [8 / W, 0]}, {T: G.B1.t});
   pass(G.bl, G.B2, {dir: [0, 8 / H]}, {T: G.B2h.t});
-  const bl = [(cy - .7 * R) * D, (cy - .32 * R) * D, (cy - .02 * R) * D];
-  const fd = mobile ? [(cy - .6 * R) * D, (cy - .3 * R) * D, (cy - .05 * R) * D] : [(cy - .64 * R) * D, (cy - .24 * R) * D, (cy + .08 * R) * D];
+  const bl = [(cy - .6 * R) * D, (cy - .18 * R) * D, (cy + .2 * R) * D];
+  const fd = mobile ? [(cy - .6 * R) * D, (cy - .3 * R) * D, (cy - .05 * R) * D] : [(cy - .6 * R) * D, (cy - .15 * R) * D, (cy + .14 * R) * D];
   pass(G.fn, null, {bl, fd, side: mobile ? W * .14 * D : 0}, {S: G.S.t, B1: G.B1.t, B2: G.B2.t});
 }
 /* aberration pass: the cat texture is sampled in "low-res space", so res here is the size it covers on screen */
@@ -600,6 +603,7 @@ function passAb(resLow, c1, c2) {
   /* gl_FragCoord is in screen device px: flip y with the target height, then divide by the size the texture covers */
   gl.uniform2f(P.U.res, G.S.w, G.S.h); gl.uniform2f(P.U.cover, resLow[0], resLow[1]);
   gl.uniform4fv(P.U.c1, c1); gl.uniform4fv(P.U.c2, c2);
+  gl.uniform2f(P.U.aby, (cy - .82 * R) * dpr, (cy - .3 * R) * dpr);
   gl.uniform1f(P.U.split, cx * dpr); gl.uniform1f(P.U.amount, CFG.amount); gl.uniform1f(P.U.chroma, CFG.chroma);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
