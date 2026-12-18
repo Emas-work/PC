@@ -31,7 +31,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#d7d7d7;color:var(--ink);font:15px/1.5 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img,svg{display:block}
 a{color:inherit}
 /* normal system cursor; a hand over the ring */
@@ -42,8 +42,8 @@ a{color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- HERO: pinned for a while, scrolling spins the ring ---------- */
-.track{--pin:1.3;position:relative;height:calc(100vh + var(--pin) * 100vh);height:calc(100svh + var(--pin) * 100svh)}
-.stage{position:fixed;z-index:0;top:0;left:0;right:0;height:100vh;height:100svh;overflow:hidden;background:#d9d9d9;touch-action:pan-y pinch-zoom}
+.track{--pin:.8;position:relative;height:calc(100vh + var(--pin) * 100vh);height:calc(100svh + var(--pin) * 100svh)}
+.stage{position:fixed;z-index:0;top:0;left:0;right:0;height:100vh;height:100lvh;overflow:hidden;background:#d9d9d9;touch-action:pan-y pinch-zoom}
 .hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center top;pointer-events:none}
 .hero-grain{position:absolute;inset:-100%;z-index:0;pointer-events:none;
   background:url("assets/grain.png") repeat;background-size:256px 256px;
@@ -125,20 +125,24 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .js .clients.in .logos li{transition-delay:calc(var(--i) * 200ms + 200ms)}
 .js .clients.in>.tagline{transition-delay:1.1s}
 /* testimonial: one long line in a window; sharp on the left, blurring and fading out to the right */
-.testimonial{position:relative;z-index:2;width:min(1181.6px,100%);margin:160px auto 0}
-.quote-window{position:relative;margin:0 0 0 -48px;width:calc(100% + 48px);height:calc(var(--qs) * 1.25);--qs:clamp(28px,3.47vw,64px)}
+/* the quote sits over the middle of the 3D shape (Figma: starts 232 px from the left, 967 px window) */
+.testimonial{position:absolute;z-index:2;left:calc(50% - 488 * var(--u));top:calc(50% + 24 * var(--u));width:calc(967 * var(--u));margin:0}
+.quote-window{position:relative;margin:0 0 0 -48px;width:calc(100% + 48px);height:calc(var(--qs) * 1.25);--qs:max(26px,calc(48 * var(--u)))}
 .q-layer{position:absolute;inset:0}
-.q-layer.sharp{-webkit-mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 38%,transparent 62%);mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 38%,transparent 62%)}
-.q-layer.soft{filter:blur(3.3px);-webkit-mask:linear-gradient(90deg,transparent 30%,#000 52%,rgba(0,0,0,.55) 68%,transparent 86%);mask:linear-gradient(90deg,transparent 30%,#000 52%,rgba(0,0,0,.55) 68%,transparent 86%)}
+.q-layer.sharp{-webkit-mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%);mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%)}
+.q-layer.soft{filter:blur(3.3px);-webkit-mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%);mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%)}
 .quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-stretch:125%;font-size:var(--qs);line-height:1.1;color:#fff;
   will-change:transform}
 .author{display:flex;align-items:center;gap:22px;margin:43px 0 0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:#c7c7f9}
 .author .ava{width:29px;height:29px;flex:none;background:var(--accent);overflow:hidden}
-.author .ava img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.author .ava img{display:block;width:100%;height:100%;object-fit:cover}
 .author b{display:inline-block;width:3px;height:3px;margin:0 6px 2px;background:#c7c7f9;vertical-align:middle}
-.dots i{position:absolute;z-index:1;width:10px;height:10px;background:var(--accent)}
-/* the 3D shape: rises from the bottom edge (Figma: 951 x 815, left 251, top 365 above the bottom, at the 1440 frame) */
-.shape3d{position:absolute;z-index:1;left:calc(50% - 469 * var(--u));top:calc(100% - 365 * var(--u));width:calc(951 * var(--u));height:auto;aspect-ratio:1120/960;mix-blend-mode:screen;pointer-events:none}
+.dots i{position:absolute;z-index:1;width:10px;height:10px;background:var(--accent);opacity:0}
+.dots .d1{left:calc(50% + 571 * var(--u));top:calc(93 * var(--u))}
+.dots .d2{left:calc(50% - 606 * var(--u));top:calc(252 * var(--u))}
+.dots .d3{left:calc(50% + 421 * var(--u));top:calc(50% + 144 * var(--u))}
+/* the 3D shape: in the middle of the section, behind the quote */
+.shape3d{position:absolute;z-index:1;left:calc(50% - 312 * var(--u));top:calc(50% - 196 * var(--u));width:calc(632 * var(--u));will-change:transform;height:auto;aspect-ratio:1120/960;mix-blend-mode:screen;pointer-events:none}
 
 /* ---------- CONTACT ---------- */
 /* contact + footer = one screen: the CTA brings the contact section to the very top */
@@ -181,6 +185,7 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .footer p{margin:0 0 16.4px;font:400 15px/1.2 var(--mono);letter-spacing:.015em;white-space:nowrap}
 .footer p:last-child{text-align:right}
 .foot-cat{width:76px;height:52px;image-rendering:pixelated}
+.foot-mark{display:none;width:33px;height:33px}
 
 /* ---------- PRELOADER ---------- */
 .preloader{display:none}
@@ -233,9 +238,19 @@ html.is-loading{overflow:hidden}
   .band-sticky{padding:96px 20px 0}
   .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:22px 40px}
   .clients .tagline{max-width:30ch;line-height:1.4}
-  .testimonial{margin-top:96px}
-  .shape3d{width:150vw;left:-25vw;top:calc(100% - 46vw)}
-  .dots{display:none}
+  .testimonial{left:20px;right:20px;width:auto;top:calc(50% + 40px)}
+  .quote-window{margin-left:-20px;width:calc(100% + 40px)}
+  .quote{left:20px}
+  .shape3d{width:96vw;left:2vw;top:calc(50% - 24vw)}
+  .dots .d1{left:auto;right:8%;top:22%}
+  .dots .d2{left:7%;top:34%}
+  .dots .d3{left:auto;right:14%;top:calc(50% + 56vw)}
+  /* no fixed logo / Contact on phones: they ran into the contact text; the logo mark sits in the footer instead */
+  .nav{display:none}
+  .foot-mark{display:block}
+  /* the hero is as tall as the screen without the browser bars, so no white strip shows when they hide;
+     its content stays within the small viewport */
+  .frame{height:100vh;height:100svh}
   .contact{padding:56px 20px 40px}
   .contact h2{font-size:27px}
   .fields{grid-template-columns:1fr;row-gap:24px}
@@ -304,10 +319,10 @@ html.is-loading{overflow:hidden}
           <div class="q-layer sharp"><p class="quote">“Let me just say - we are so, so, so, SO grateful for you, your team, and the consistently fantastic quality of your work. THANK YOU!</p></div>
           <div class="q-layer soft" aria-hidden="true"><p class="quote">“Let me just say - we are so, so, so, SO grateful for you, your team, and the consistently fantastic quality of your work. THANK YOU!</p></div>
         </blockquote>
-        <figcaption class="author"><span class="ava"><img src="assets/myra.jpg" width="64" height="64" alt="Myra El-Bayoumi" loading="lazy"></span><span>Myra El-Bayoumi, CMO<b></b>Deepgram</span></figcaption>
+        <figcaption class="author"><span class="ava"><img src="assets/myra.png" width="64" height="64" alt="Myra El-Bayoumi" loading="lazy"></span><span>Myra El-Bayoumi, CMO<b></b>Deepgram</span></figcaption>
       </figure>
 
-      <div class="dots" aria-hidden="true"><i style="left:calc(50% - 599 * var(--u));top:calc(257 * var(--u))"></i><i style="left:calc(50% + 427 * var(--u));top:calc(614 * var(--u))"></i><i style="left:calc(50% + 578 * var(--u));top:calc(98 * var(--u))"></i></div>
+      <div class="dots" id="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
       <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape3d-poster.jpg" aria-hidden="true">
         <source src="assets/shape3d.webm" type="video/webm">
         <source src="assets/shape3d.mp4" type="video/mp4">
@@ -343,6 +358,7 @@ html.is-loading{overflow:hidden}
   </section>
 
   <footer class="footer">
+    <img class="foot-mark" src="assets/logo-mark.svg" width="33" height="33" alt="Plumcat">
     <p>On brand. On time. From first project to long-term partnership.</p>
     <canvas class="foot-cat" id="foot-cat" width="76" height="52" aria-hidden="true"></canvas>
     <p>© Plumcat Studio <span id="year">2026</span></p>
@@ -375,7 +391,7 @@ const CFG = {
   px: 7,                // pixel size at the 1440 frame
   chroma: .03,          // Figma "Lens distortion": aberration .03, distortion 0; only on the lower part of the ring (none at the top), up to 3x towards the bottom
   amount: 0,
-  turns: 2.5,           // full turns of the ring over the pinned scroll
+  turns: 1.55,          // full turns of the ring over the pinned scroll (same speed per scrolled px as before)
   follow: 7,            // how fast the ring catches up with the scroll (1/s): smooths mouse-wheel notches
   friction: .8, maxOmega: 60   // a throw by hand slows down at this rate
 };
@@ -792,35 +808,74 @@ function textFx(bandTop) {
 }
 
 /* clients + testimonial: the section stays put while the quote slides left with the scroll, then the page moves on */
-const qwin = $('#quote-window'), quotes = [...qwin.querySelectorAll('.quote')];
-let qTravel = 0, qx = 0, qTarget = 0, qRun = false, qLast = 0, qSnap = false;
-const Q_SPEED = 1.6;                                           // horizontal px per scrolled px
+const qwin = $('#quote-window'), quotes = [...qwin.querySelectorAll('.quote')], shape = $('#shape3d');
+let qTravel = 0, qHold = 0, qx = 0, qTarget = 0, qRun = false, qLast = 0, qSnap = false, sy = 0, syTarget = 0;
+const Q_SPEED = 1.15;                                          // horizontal px per scrolled px (slower than before)
+const uPx = () => Math.min(1.6, Math.max(.55, Math.min(innerWidth * .069444, innerHeight * .11111)));
 function bandLayout() {
   const tw = quotes[0].scrollWidth, ww = qwin.clientWidth - 48;
-  qTravel = Math.max(0, tw - ww * .34);                        // until "THANK YOU!" sits in the sharp part
-  band.style.setProperty('--travel', Math.round(qTravel / Q_SPEED) + 'px');
+  qTravel = Math.max(0, tw - ww * .6);                         // until "THANK YOU!" sits in the sharp part
+  qHold = Math.round(innerHeight * .35);                        // a short pause before the quote starts to move
+  band.style.setProperty('--travel', Math.round(qHold + qTravel / Q_SPEED) + 'px');
   bandScroll();
 }
 function bandScroll() {
-  const r = band.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
-  qTarget = Math.min(1, Math.max(0, -r.top / span)) * qTravel;
+  const r = band.getBoundingClientRect(), vh = innerHeight, span = Math.max(1, r.height - vh);
+  qTarget = Math.min(1, Math.max(0, (-r.top - qHold) / Math.max(1, span - qHold))) * qTravel;
+  /* the shape drifts a little while pinned and lags behind as the section leaves (more depth, less static) */
+  const pinP = Math.min(1, Math.max(0, -r.top / span)), exitP = Math.min(1, Math.max(0, (vh - r.bottom) / vh));
+  syTarget = (30 * pinP + 170 * exitP) * uPx();
+  dotsCheck(r, vh);
   if (!qRun) { qRun = true; qLast = performance.now(); requestAnimationFrame(qTick); }
 }
 function qTick(t) {
   const dt = Math.min(.05, (t - qLast) / 1000); qLast = t;
-  qx += (qTarget - qx) * (reduce || qSnap ? 1 : 1 - Math.exp(-10 * dt));   // glide, so mouse-wheel notches don't jump
+  const k = reduce || qSnap ? 1 : 1 - Math.exp(-10 * dt);     // glide, so mouse-wheel notches don't jump
+  qx += (qTarget - qx) * k; sy += (syTarget - sy) * k;
   qSnap = false;
   if (Math.abs(qTarget - qx) < .3) qx = qTarget;
+  if (Math.abs(syTarget - sy) < .3) sy = syTarget;
   for (const q of quotes) q.style.transform = `translate3d(${(-qx).toFixed(1)}px,0,0)`;
-  if (qx !== qTarget) requestAnimationFrame(qTick); else qRun = false;
+  shape.style.transform = `translate3d(0,${sy.toFixed(1)}px,0)`;
+  if (qx !== qTarget || sy !== syTarget) requestAnimationFrame(qTick); else qRun = false;
+}
+/* purple squares: as the section comes in, each one flickers in three random spots, then settles where it belongs */
+const dotsEl = $('#dots'), dots = [...dotsEl.children];
+let dotsArmed = true, dotTimers = [];
+function dotsCheck(r, vh) {
+  if (r.top >= vh || r.bottom <= 0) {                          // section off screen: get ready to play again
+    if (!dotsArmed) { dotsArmed = true; dotTimers.forEach(clearTimeout); dotTimers = []; dots.forEach(d => { d.style.opacity = 0; d.style.left = d.style.top = d.style.right = ''; }); }
+    return;
+  }
+  if (dotsArmed && r.top < vh * .55) { dotsArmed = false; flickerDots(); }
+}
+function flickerDots() {
+  if (reduce) { dots.forEach(d => d.style.opacity = 1); return; }
+  const box = dotsEl.parentElement.getBoundingClientRect();
+  dots.forEach((d, i) => {
+    let t = 120 + i * 170;
+    const at = (ms, fn) => dotTimers.push(setTimeout(fn, ms));
+    for (let k = 0; k < 3; k++) {
+      const x = Math.round(box.width * (.08 + Math.random() * .84)), y = Math.round(box.height * (.1 + Math.random() * .8));
+      at(t, () => { d.style.right = 'auto'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.opacity = 1; });
+      at(t + 55, () => d.style.opacity = 0);
+      at(t + 95, () => d.style.opacity = 1);
+      at(t + 150 + Math.random() * 60, () => d.style.opacity = 0);
+      t += 230 + Math.random() * 90;
+    }
+    at(t, () => { d.style.left = d.style.top = d.style.right = ''; d.style.opacity = 1; });
+    at(t + 60, () => d.style.opacity = 0);
+    at(t + 110, () => d.style.opacity = 1);
+  });
 }
 addEventListener('scroll', bandScroll, {passive: true});
 addEventListener('resize', bandLayout);
 document.fonts && document.fonts.ready.then(bandLayout);
 bandLayout();
-/* the video only plays while it can be seen */
+/* the video only plays while it can be seen, at half speed */
 {
-  const v = $('#shape3d');
+  const v = shape, slow = () => { v.playbackRate = .5; };
+  slow(); v.addEventListener('loadedmetadata', slow); v.addEventListener('play', slow);
   if (reduce) v.removeAttribute('autoplay');
   new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !reduce) v.play().catch(() => {}); else v.pause(); }).observe(v);
 }
