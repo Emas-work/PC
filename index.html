@@ -236,7 +236,13 @@ html.is-loading{overflow:hidden}
   .labels li{flex-direction:column;gap:6px}
   .labels .sep{display:none}
   .band-sticky{padding:96px 20px 0}
-  .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:22px 40px}
+  /* all four logos on one line: each scaled by its share of the row (row = screen - padding - 3 gaps of 14px) */
+  .logos{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:14px}
+  .logos img{height:auto}
+  .logos li:nth-child(1) img{width:min(149px,calc((100vw - 82px) * .3481))}
+  .logos li:nth-child(2) img{width:min(89.7px,calc((100vw - 82px) * .2096))}
+  .logos li:nth-child(3) img{width:min(101.8px,calc((100vw - 82px) * .2379))}
+  .logos li:nth-child(4) img{width:min(86.7px,calc((100vw - 82px) * .2026))}
   .clients .tagline{max-width:30ch;line-height:1.4}
   .testimonial{left:20px;right:20px;width:auto;top:calc(50% + 84px)}
   .quote-window{margin-left:-20px;width:calc(100% + 40px)}
