@@ -64,6 +64,13 @@ a{color:inherit}
 .brand span{transition:color .25s ease-out}
 .nav.on-dark .brand img{filter:invert(1)}
 .nav.on-dark .brand span{color:#fff}
+.nav-cta{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;
+  font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;transition:background-color .2s ease-out,color .2s ease-out,transform .12s ease-out}
+.nav-cta:hover{background:var(--accent-hover)}
+.nav-cta:active{background:var(--accent);transform:translateY(1px)}
+.nav-cta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.nav.on-dark .nav-cta{background:#fff;color:var(--ink)}
+.nav.on-dark .nav-cta:hover{background:var(--accent-hover)}
 .brand{display:flex;align-items:center;gap:10.7px;text-decoration:none}
 .brand img{width:33px;height:33px}
 .brand span{font:600 21px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:var(--ink)}
@@ -73,22 +80,21 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 /* the 1440x900 Figma frame, scaled by --u and centred in the screen */
 .frame{position:absolute;z-index:3;left:50%;top:50%;width:calc(1440 * var(--u));height:calc(900 * var(--u));translate:-50% -50%;pointer-events:none}
 .frame>*{pointer-events:auto}
-.headline{position:absolute;left:0;right:0;top:calc(432 * var(--u));margin:0;text-align:center;color:var(--ink);
+.headline{position:absolute;left:0;right:0;top:calc(440 * var(--u));margin:0;text-align:center;color:var(--ink);
   font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none}
 .headline span{display:block;white-space:nowrap}
-.cta{position:absolute;left:50%;top:calc(554 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
-  padding:10px 15px;border-radius:4px;background:var(--accent);color:#fff;
+.cta{position:absolute;left:50%;top:calc(566 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
+  min-width:219px;height:36px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);
   font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;
   transition:background-color .2s ease-out,transform .12s ease-out}
-.cta:hover{background:var(--accent-hover)}
-.cta:active{background:var(--accent-press);transform:translateY(1px)}
+.cta:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.cta:active{background:var(--accent-press);border-color:var(--accent-press);color:#fff;transform:translateY(1px)}
 .cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* services: two rows, centred on a column of small squares */
-.labels{position:absolute;left:0;right:0;bottom:calc(35 * var(--u));display:grid;grid-template-columns:1fr 5px 1fr;
-  justify-content:center;align-items:center;column-gap:15px;row-gap:11px;margin:0;padding:0;list-style:none;
+.labels{position:absolute;left:0;right:0;bottom:calc(35 * var(--u));display:flex;flex-direction:column;align-items:center;gap:11px;margin:0;padding:0;list-style:none;
   font:500 15px/1.2 var(--mono);letter-spacing:.015em;color:var(--ink);white-space:nowrap}
-.labels li:nth-child(3n+1){text-align:right}
-.labels .sep{width:5px;height:5px;background:var(--ink)}
+.labels li{display:flex;align-items:center;gap:18px}
+.labels .sep{width:5px;height:5px;flex:none;background:var(--ink)}
 .ring-slot{display:none}
 
 /* intro: the ring comes first, then the words (JS adds .ready, then .text-in) */
@@ -98,19 +104,38 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .js .stage.text-in .headline,.js .stage.text-in .cta,.js .stage.text-in .labels li{opacity:1;transform:none;
   transition:opacity .9s var(--ease-out),transform .9s var(--ease-out),background-color .2s ease-out}
 .js .stage.text-in .cta{transition-delay:.15s,.15s,0s}
-.js .stage.text-in .labels li{transition-delay:calc(.3s + var(--i) * 70ms)}
+.js .stage.text-in .labels li{transition-delay:calc(.3s + var(--i) * 120ms)}
+.js .stage.text-in.fx-ready .headline,.js .stage.text-in.fx-ready .labels li{transition:none}
+.js .stage.text-in.fx-ready .cta{transition:background-color .2s ease-out,border-color .2s ease-out,color .2s ease-out,transform .12s ease-out}
 
 /* ---------- CLIENTS ---------- */
-.clients-band{background:var(--ink);color:#fff;padding:227px var(--edge);display:flex;justify-content:center}   /* 557px: twice the Figma height */
-.clients{display:flex;flex-direction:column;align-items:center;gap:19px;text-align:center}
+/* clients + testimonial: a full screen that stays put while the quote slides sideways, then the page moves on */
+.clients-band{position:relative;background:var(--ink);color:#fff;height:calc(100vh + var(--travel,0px));height:calc(100svh + var(--travel,0px))}
+.band-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:88px var(--edge) 0;background:var(--ink)}   /* own background: the video's black blends away against it */
+.clients{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:19px;text-align:center}
 .clients p{margin:0;font:400 15px/1.2 var(--mono);letter-spacing:.015em}
-.logos{display:flex;align-items:flex-start;gap:50px;list-style:none;margin:0;padding:0}
+.clients .kicker{font-size:12px;margin-bottom:0}
+.logos{display:flex;align-items:center;gap:50px;list-style:none;margin:0;padding:0}
 .logos li{display:flex}
 .logos img{filter:brightness(0) invert(1)}
 .js .clients>p,.js .logos li{opacity:0;transform:translateY(14px)}
 .js .clients.in>p,.js .clients.in .logos li{opacity:1;transform:none;transition:opacity 1s var(--ease-out),transform 1s var(--ease-out)}
 .js .clients.in .logos li{transition-delay:calc(var(--i) * 200ms + 200ms)}
 .js .clients.in>.tagline{transition-delay:1.1s}
+/* testimonial: one long line in a window; sharp on the left, blurring and fading out to the right */
+.testimonial{position:relative;z-index:2;width:min(1181.6px,100%);margin:121px auto 0}
+.quote-window{position:relative;margin:0 0 0 -48px;width:calc(100% + 48px);height:calc(var(--qs) * 1.25);--qs:clamp(28px,3.47vw,64px)}
+.q-layer{position:absolute;inset:0}
+.q-layer.sharp{-webkit-mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 38%,transparent 62%);mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 38%,transparent 62%)}
+.q-layer.soft{filter:blur(3.3px);-webkit-mask:linear-gradient(90deg,transparent 30%,#000 52%,rgba(0,0,0,.55) 68%,transparent 86%);mask:linear-gradient(90deg,transparent 30%,#000 52%,rgba(0,0,0,.55) 68%,transparent 86%)}
+.quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-stretch:125%;font-size:var(--qs);line-height:1.1;color:#fff;
+  will-change:transform}
+.author{display:flex;align-items:center;gap:22px;margin:43px 0 0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:#c7c7f9}
+.author .ava{width:29px;height:29px;flex:none;background:var(--accent) center/cover no-repeat}
+.author b{display:inline-block;width:3px;height:3px;margin:0 6px 2px;background:#c7c7f9;vertical-align:middle}
+.dots i{position:absolute;z-index:1;width:10px;height:10px;background:var(--accent)}
+/* the 3D shape: rises from the bottom edge (Figma: 951 x 815, left 251, top 365 above the bottom, at the 1440 frame) */
+.shape3d{position:absolute;z-index:1;left:calc(50% - 469 * var(--u));top:calc(100% - 365 * var(--u));width:calc(951 * var(--u));height:auto;aspect-ratio:1120/960;mix-blend-mode:screen;pointer-events:none}
 
 /* ---------- CONTACT ---------- */
 /* contact + footer = one screen: the CTA brings the contact section to the very top */
@@ -198,12 +223,15 @@ html.is-loading{overflow:hidden}
   .headline{font-size:min(9.4vw,44px)}
   .cta{margin:22px 0 auto}
   /* same 15px as on desktop: one service per line */
-  .labels{bottom:auto;margin-top:32px;grid-template-columns:auto;justify-items:center;row-gap:6px}
-  .labels li:nth-child(3n+1){text-align:center}
+  .labels{bottom:auto;margin-top:32px;gap:6px}
+  .labels li{flex-direction:column;gap:6px}
   .labels .sep{display:none}
-  .clients-band{padding:128px 20px}
+  .band-sticky{padding:96px 20px 0}
   .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:22px 40px}
   .clients .tagline{max-width:30ch;line-height:1.4}
+  .testimonial{margin-top:72px}
+  .shape3d{width:150vw;left:-25vw;top:calc(100% - 46vw)}
+  .dots{display:none}
   .contact{padding:56px 20px 40px}
   .contact h2{font-size:27px}
   .fields{grid-template-columns:1fr;row-gap:24px}
@@ -228,6 +256,7 @@ html.is-loading{overflow:hidden}
     <img src="assets/logo-mark.svg" width="33" height="33" alt="">
     <span>PLUMCAT</span>
   </a>
+  <a class="nav-cta" href="#contact">Contact</a>
 </header>
 
 <div class="track" id="top">
@@ -243,26 +272,42 @@ html.is-loading{overflow:hidden}
     <div class="frame" id="frame">
       <div class="ring-slot" aria-hidden="true"></div>
       <h1 class="headline" id="hero-title"><span>Bold brands.</span><span>Clean landings.</span></h1>
-      <a class="cta" href="#contact">Take the leap</a>
+      <a class="cta" href="#contact">Take the leap.</a>
       <ul class="labels" aria-label="Services">
-        <li style="--i:0">Motion Identities</li><li class="sep" aria-hidden="true" style="--i:1"></li><li style="--i:2">Brand Systems</li>
-        <li style="--i:3">Crafted × AI Campaigns</li><li class="sep" aria-hidden="true" style="--i:4"></li><li style="--i:5">Interactive Experiences</li>
+        <li style="--i:0"><span>Motion Identities</span><i class="sep" aria-hidden="true"></i><span>Crafted × AI Campaigns</span></li>
+        <li style="--i:1"><span>Interactive Experiences</span><i class="sep" aria-hidden="true"></i><span>Brand Systems</span></li>
       </ul>
     </div>
   </section>
 </div>
 
 <main>
-  <section class="clients-band" aria-label="Clients">
-    <div class="clients" id="clients">
-      <p>CHOICE OF</p>
-      <ul class="logos" aria-label="Clients">
-        <li style="--i:0"><img src="assets/deepgram.svg" width="149" height="28.5" alt="Deepgram"></li>
-        <li style="--i:1"><img src="assets/redis.svg" width="89.7" height="28.5" alt="Redis"></li>
-        <li style="--i:2"><img src="assets/vanta.svg" width="101.8" height="24.9" alt="Vanta"></li>
-        <li style="--i:3"><img src="assets/deel.svg" width="86.7" height="28.5" alt="Deel"></li>
-      </ul>
-      <p class="tagline">On brand. On time. From first project to long-term partnership.</p>
+  <section class="clients-band" id="band" aria-label="Clients and testimonial">
+    <div class="band-sticky">
+      <div class="clients" id="clients">
+        <p class="kicker">CHOSEN BY:</p>
+        <ul class="logos" aria-label="Clients">
+          <li style="--i:0"><img src="assets/deepgram.svg" width="149" height="28.5" alt="Deepgram"></li>
+          <li style="--i:1"><img src="assets/redis.svg" width="89.7" height="28.5" alt="Redis"></li>
+          <li style="--i:2"><img src="assets/vanta.svg" width="101.8" height="24.9" alt="Vanta"></li>
+          <li style="--i:3"><img src="assets/deel.svg" width="86.7" height="28.5" alt="Deel"></li>
+        </ul>
+        <p class="tagline">On brand. On time. From first project to long-term partnership.</p>
+      </div>
+
+      <figure class="testimonial" id="testimonial">
+        <blockquote class="quote-window" id="quote-window">
+          <div class="q-layer sharp"><p class="quote">“Let me just say - we are so, so, so, SO grateful for you, your team, and the consistently fantastic quality of your work. THANK YOU!</p></div>
+          <div class="q-layer soft" aria-hidden="true"><p class="quote">“Let me just say - we are so, so, so, SO grateful for you, your team, and the consistently fantastic quality of your work. THANK YOU!</p></div>
+        </blockquote>
+        <figcaption class="author"><span class="ava" aria-hidden="true"></span><span>Myra El-Bayoumi, CMO<b></b>Deepgram</span></figcaption>
+      </figure>
+
+      <div class="dots" aria-hidden="true"><i style="left:calc(50% - 599 * var(--u));top:calc(257 * var(--u))"></i><i style="left:calc(50% + 427 * var(--u));top:calc(614 * var(--u))"></i><i style="left:calc(50% + 578 * var(--u));top:calc(98 * var(--u))"></i></div>
+      <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape3d-poster.jpg" aria-hidden="true">
+        <source src="assets/shape3d.webm" type="video/webm">
+        <source src="assets/shape3d.mp4" type="video/mp4">
+      </video>
     </div>
   </section>
 
@@ -336,7 +381,7 @@ const COL = {cat: '#15151b', far: '#6e6e78', eye: '#b4b4bd'};
 const TAU = Math.PI * 2;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
-const stage = $('#stage'), track = $('#top'), cv = $('#cats'), mainEl = document.querySelector('main'), nav = $('#nav'), band = document.querySelector('.clients-band'), frameEl = $('#frame'), topcat = $('#topcat'), grip = $('#grip');
+const stage = $('#stage'), track = $('#top'), cv = $('#cats'), mainEl = document.querySelector('main'), nav = $('#nav'), band = $('#band'), frameEl = $('#frame'), topcat = $('#topcat'), grip = $('#grip');
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* ======================================================================
@@ -353,6 +398,7 @@ Promise.all([Promise.race([Promise.all(pending), wait(8000)]), wait(500)]).then(
   layout(); needDraw = true;
   stage.classList.add('ready');
   setTimeout(() => stage.classList.add('text-in'), reduce ? 0 : 700);
+  setTimeout(() => stage.classList.add('fx-ready'), reduce ? 0 : 2600);
   setTimeout(() => clientsIO.observe($('#clients')), reduce ? 0 : 1200);
 });
 const clientsIO = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); clientsIO.unobserve(e.target); } }, {rootMargin: '0px 0px -20% 0px'});
@@ -508,7 +554,8 @@ function drawLow(base) {
 /* ======================================================================
    WebGL: chromatic aberration (the math of Figma's "Lens distortion" effect), blur from the bottom, fade
    ====================================================================== */
-let gl = null, G = null, ctx2d = null;
+let gl = null, G = null, ctx2d = null, fxShift = 0;
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 try { gl = cv.getContext('webgl', {premultipliedAlpha: true, alpha: true, antialias: false}); } catch (e) {}
 if (gl) { try { G = glInit(); } catch (e) { console.warn('[plumcat] webgl', e); gl = null; } }
 if (!gl) { ctx2d = cv.getContext('2d'); cv.classList.add('flat'); }
@@ -614,8 +661,9 @@ function render(base) {
   pass(G.bl, G.B1, {dir: [0, 3 / H]}, {T: G.B1h.t});
   pass(G.bl, G.B2h, {dir: [8 / W, 0]}, {T: G.B1.t});
   pass(G.bl, G.B2, {dir: [0, 8 / H]}, {T: G.B2h.t});
-  const bl = [(cy - .6 * R) * D, (cy - .18 * R) * D, (cy + .2 * R) * D];
-  const fd = mobile ? [(cy - .6 * R) * D, (cy - .3 * R) * D, (cy - .05 * R) * D] : [(cy - .6 * R) * D, (cy - .15 * R) * D, (cy + .14 * R) * D];
+  const sh = fxShift * .7;   // the effects climb with the dark section, a little slower than it
+  const bl = [(cy - .6 * R - sh) * D, (cy - .18 * R - sh) * D, (cy + .2 * R - sh) * D];
+  const fd = mobile ? [(cy - .6 * R - sh) * D, (cy - .3 * R - sh) * D, (cy - .05 * R - sh) * D] : [(cy - .6 * R - sh) * D, (cy - .15 * R - sh) * D, (cy + .14 * R - sh) * D];
   pass(G.fn, null, {bl, fd, side: mobile ? W * .14 * D : 0}, {S: G.S.t, B1: G.B1.t, B2: G.B2.t});
 }
 /* aberration pass: the cat texture is sampled in "low-res space", so res here is the size it covers on screen */
@@ -628,7 +676,7 @@ function passAb(resLow, c1, c2) {
   /* gl_FragCoord is in screen device px: flip y with the target height, then divide by the size the texture covers */
   gl.uniform2f(P.U.res, G.S.w, G.S.h); gl.uniform2f(P.U.cover, resLow[0], resLow[1]);
   gl.uniform4fv(P.U.c1, c1); gl.uniform4fv(P.U.c2, c2);
-  gl.uniform2f(P.U.aby, (cy - .82 * R) * dpr, (cy - .3 * R) * dpr);
+  gl.uniform2f(P.U.aby, (cy - .82 * R - fxShift * .7) * dpr, (cy - .3 * R - fxShift * .7) * dpr);
   gl.uniform1f(P.U.split, cx * dpr); gl.uniform1f(P.U.amount, CFG.amount); gl.uniform1f(P.U.chroma, CFG.chroma);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -688,7 +736,10 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (!laidOut) layout();
-  const cov = mainEl.getBoundingClientRect().top <= 0;       // hero completely under the rest of the page
+  const bandTop = mainEl.getBoundingClientRect().top;
+  const cov = bandTop <= 0;                                   // hero completely under the rest of the page
+  const shift = Math.max(0, Math.round(H - bandTop));
+  if (shift !== fxShift) { fxShift = shift; needDraw = true; textFx(bandTop); }
   if (cov !== covered) { covered = cov; stage.style.visibility = cov ? 'hidden' : ''; if (!cov) needDraw = true; }
   if (!visible || !laidOut) return;
   try {
@@ -716,6 +767,56 @@ function frame(now) {
     if (rpm !== rpmShown) { rpmShown = rpm; grip.setAttribute('aria-valuenow', rpm); grip.setAttribute('aria-valuetext', rpm + ' rpm'); }
   } catch (e) { needDraw = true; if (!failed) { failed = true; console.warn('[plumcat] frame not drawn', e); } }
 }
+/* headline, button and services catch the same blur / fade / colour split as the cats when the dark section rises
+   (the purple cat stays clean) */
+const fxEls = [$('.headline'), $('.cta'), $('.labels')];
+const fxOn = new Set();
+function textFx(bandTop) {
+  for (const el of fxEls) {
+    const r = el.getBoundingClientRect(), dist = bandTop - r.bottom, reach = H * .3;
+    const e = reduce ? 0 : 1 - ss(0, reach, dist);
+    if (e < .003) { if (fxOn.has(el)) { el.style.filter = el.style.opacity = el.style.textShadow = ''; fxOn.delete(el); } continue; }
+    fxOn.add(el);
+    const b = (9 * e).toFixed(2), c = (5 * e).toFixed(2), sh = `0 -${c}px rgba(255,72,0,.9), 0 ${c}px rgba(32,96,255,.9)`;
+    el.style.opacity = (1 - .75 * e).toFixed(3);
+    if (el.classList.contains('cta')) el.style.filter = `blur(${b}px) drop-shadow(0 -${c}px rgba(255,72,0,.9)) drop-shadow(0 ${c}px rgba(32,96,255,.9))`;
+    else { el.style.filter = (el.classList.contains('headline') ? 'url(#hgrain) ' : '') + `blur(${b}px)`; el.style.textShadow = sh; }
+  }
+}
+
+/* clients + testimonial: the section stays put while the quote slides left with the scroll, then the page moves on */
+const qwin = $('#quote-window'), quotes = [...qwin.querySelectorAll('.quote')];
+let qTravel = 0, qx = 0, qTarget = 0, qRun = false, qLast = 0;
+const Q_SPEED = 1.6;                                           // horizontal px per scrolled px
+function bandLayout() {
+  const tw = quotes[0].scrollWidth, ww = qwin.clientWidth - 48;
+  qTravel = Math.max(0, tw - ww * .34);                        // until "THANK YOU!" sits in the sharp part
+  band.style.setProperty('--travel', Math.round(qTravel / Q_SPEED) + 'px');
+  bandScroll();
+}
+function bandScroll() {
+  const r = band.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
+  qTarget = Math.min(1, Math.max(0, -r.top / span)) * qTravel;
+  if (!qRun) { qRun = true; qLast = performance.now(); requestAnimationFrame(qTick); }
+}
+function qTick(t) {
+  const dt = Math.min(.05, (t - qLast) / 1000); qLast = t;
+  qx += (qTarget - qx) * (reduce ? 1 : 1 - Math.exp(-10 * dt));   // glide, so mouse-wheel notches don't jump
+  if (Math.abs(qTarget - qx) < .3) qx = qTarget;
+  for (const q of quotes) q.style.transform = `translate3d(${(-qx).toFixed(1)}px,0,0)`;
+  if (qx !== qTarget) requestAnimationFrame(qTick); else qRun = false;
+}
+addEventListener('scroll', bandScroll, {passive: true});
+addEventListener('resize', bandLayout);
+document.fonts && document.fonts.ready.then(bandLayout);
+bandLayout();
+/* the video only plays while it can be seen */
+{
+  const v = $('#shape3d');
+  if (reduce) v.removeAttribute('autoplay');
+  new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !reduce) v.play().catch(() => {}); else v.pause(); }).observe(v);
+}
+
 /* the fixed logo turns light while it is over the dark clients band */
 const navTone = () => { const r = band.getBoundingClientRect(), y = nav.querySelector('.brand').getBoundingClientRect(), mid = y.top + y.height / 2;
   nav.classList.toggle('on-dark', r.top <= mid && r.bottom >= mid); };
