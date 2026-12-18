@@ -780,7 +780,8 @@ const fxOn = new Set();
 function textFx(bandTop) {
   for (const el of fxEls) {
     const r = el.getBoundingClientRect(), dist = bandTop - r.bottom, reach = H * .3;
-    const e = reduce ? 0 : 1 - ss(0, reach, dist);
+    /* nothing while the dark section is still below the screen; it builds up over its first 60 px */
+    const e = reduce ? 0 : (1 - ss(0, reach, dist)) * ss(0, 60, H - bandTop);
     if (e < .003) { if (fxOn.has(el)) { el.style.filter = el.style.opacity = el.style.textShadow = ''; fxOn.delete(el); } continue; }
     fxOn.add(el);
     const b = (9 * e).toFixed(2), c = (5 * e).toFixed(2), sh = `0 -${c}px rgba(255,72,0,.9), 0 ${c}px rgba(32,96,255,.9)`;
