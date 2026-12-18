@@ -73,6 +73,7 @@ a{color:inherit}
 .nav-cta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .nav.on-dark .nav-cta{background:#fff;color:var(--ink)}
 .nav.on-dark .nav-cta:hover{background:#c9c9d1}
+.nav-cta-icon{display:none;width:16px;height:16px;flex:none}
 .brand{display:flex;align-items:center;gap:10.7px;text-decoration:none}
 .brand img{width:33px;height:33px}
 .brand span{font:600 21px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:var(--ink)}
@@ -185,7 +186,6 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .footer p{margin:0 0 16.4px;font:400 15px/1.2 var(--mono);letter-spacing:.015em;white-space:nowrap}
 .footer p:last-child{text-align:right}
 .foot-cat{width:76px;height:52px;image-rendering:pixelated}
-.foot-mark{display:none;width:33px;height:33px}
 
 /* ---------- PRELOADER ---------- */
 .preloader{display:none}
@@ -238,22 +238,32 @@ html.is-loading{overflow:hidden}
   .band-sticky{padding:96px 20px 0}
   .logos{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;justify-items:center;align-items:center;gap:22px 40px}
   .clients .tagline{max-width:30ch;line-height:1.4}
-  .testimonial{left:20px;right:20px;width:auto;top:calc(50% + 40px)}
+  .testimonial{left:20px;right:20px;width:auto;top:calc(50% + 84px)}
   .quote-window{margin-left:-20px;width:calc(100% + 40px)}
   .quote{left:20px}
-  .shape3d{width:96vw;left:2vw;top:calc(50% - 24vw)}
+  .shape3d{width:96vw;left:2vw;top:calc(50% + 44px - 24vw)}
   .dots .d1{left:auto;right:8%;top:22%}
   .dots .d2{left:7%;top:34%}
-  .dots .d3{left:auto;right:14%;top:calc(50% + 56vw)}
-  /* no fixed logo / Contact on phones: they ran into the contact text; the logo mark sits in the footer instead */
-  .nav{display:none}
-  .foot-mark{display:block}
+  .dots .d3{left:auto;right:14%;top:calc(50% + 44px + 56vw)}
+  /* phones: the logo stays on top but steps aside over the contact section (it ran into the text there);
+     Contact is the small mail-icon button */
+  .nav{transition:opacity .25s ease-out,visibility 0s linear 0s}
+  .nav.over-contact{opacity:0;visibility:hidden;transition:opacity .25s ease-out,visibility 0s linear .25s}
+  .nav-cta{width:44px;padding:0}
+  .nav-cta .nav-cta-label{display:none}
+  .nav-cta .nav-cta-icon{display:block}
   /* the hero is as tall as the screen without the browser bars, so no white strip shows when they hide;
      its content stays within the small viewport */
   .frame{height:100vh;height:100svh}
   .contact{padding:56px 20px 40px}
   .contact h2{font-size:27px}
   .fields{grid-template-columns:1fr;row-gap:24px}
+}
+/* short phones: a little less on top so the quote and the shape keep clear of the logos */
+@media (max-width:760px) and (max-height:700px){
+  .band-sticky{padding-top:72px}
+  .testimonial{top:calc(50% + 110px)}
+  .shape3d{top:calc(50% + 70px - 24vw)}
 }
 @media (prefers-reduced-motion:reduce){
   .js #cats,.js .topcat,.js .headline,.js .cta,.js .labels li,.js .clients>p,.js .logos li{opacity:1;transform:none;transition:none}
@@ -275,7 +285,7 @@ html.is-loading{overflow:hidden}
     <img src="assets/logo-mark.svg" width="33" height="33" alt="">
     <span>PLUMCAT</span>
   </a>
-  <a class="nav-cta" href="#contact">Contact</a>
+  <a class="nav-cta" href="#contact" aria-label="Contact"><span class="nav-cta-label">Contact</span><svg class="nav-cta-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.8333 4.08333L7.58854 7.42408C7.41056 7.52745 7.20841 7.5819 7.00258 7.5819C6.79676 7.5819 6.5946 7.52745 6.41663 7.42408L1.16663 4.08333M2.33329 2.33333H11.6666C12.311 2.33333 12.8333 2.85566 12.8333 3.49999V10.5C12.8333 11.1443 12.311 11.6667 11.6666 11.6667H2.33329C1.68896 11.6667 1.16663 11.1443 1.16663 10.5V3.49999C1.16663 2.85566 1.68896 2.33333 2.33329 2.33333Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </header>
 
 <div class="track" id="top">
@@ -358,7 +368,6 @@ html.is-loading{overflow:hidden}
   </section>
 
   <footer class="footer">
-    <img class="foot-mark" src="assets/logo-mark.svg" width="33" height="33" alt="Plumcat">
     <p>On brand. On time. From first project to long-term partnership.</p>
     <canvas class="foot-cat" id="foot-cat" width="76" height="52" aria-hidden="true"></canvas>
     <p>© Plumcat Studio <span id="year">2026</span></p>
@@ -516,7 +525,7 @@ function layout() {
   } else {
     /* the ring wraps over the headline like on desktop; the block (ring + headline + CTA) is centred in the screen */
     R = Math.min(W * .64, H * .34);
-    const pad = R * .14, slot = Math.round(pad + R * (1 - Math.cos(TAU / M)) + R * .38);
+    const pad = R * .14, slot = Math.round(pad + R * (1 - Math.cos(TAU / M)) + R * .48);
     frameEl.style.setProperty('--slot', slot + 'px');
     const sl = frameEl.querySelector('.ring-slot').getBoundingClientRect(), s = stage.getBoundingClientRect();
     cx = W / 2; cy = sl.top - s.top + pad + R;
@@ -917,8 +926,10 @@ document.addEventListener('click', e => {
 });
 
 /* the fixed logo turns light while it is over the dark clients band */
+const lastEl = document.querySelector('.last');
 const navTone = () => { const r = band.getBoundingClientRect(), y = nav.querySelector('.brand').getBoundingClientRect(), mid = y.top + y.height / 2;
-  nav.classList.toggle('on-dark', r.top <= mid && r.bottom >= mid); };
+  nav.classList.toggle('on-dark', r.top <= mid && r.bottom >= mid);
+  nav.classList.toggle('over-contact', lastEl.getBoundingClientRect().top < y.bottom + 16); };   // only hides on phones (CSS)
 addEventListener('scroll', navTone, {passive: true}); addEventListener('resize', navTone); navTone();
 new ResizeObserver(layout).observe(stage);
 if (gl) cv.addEventListener('webglcontextrestored', () => { G = glInit(); layout(); });
