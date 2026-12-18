@@ -78,8 +78,6 @@ a{color:inherit}
 .brand span{font:600 21px/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;color:var(--ink)}
 .brand:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 
-.jump-veil{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .22s ease-out}
-.jump-veil.on{opacity:1}
 main{position:relative;z-index:2}   /* the rest of the page slides over the fixed hero */
 /* the 1440x900 Figma frame, scaled by --u and centred in the screen */
 .frame{position:absolute;z-index:3;left:50%;top:50%;width:calc(1440 * var(--u));height:calc(900 * var(--u));translate:-50% -50%;pointer-events:none}
@@ -253,7 +251,6 @@ html.is-loading{overflow:hidden}
 <script>document.documentElement.classList.add('js','is-loading')</script>
 </head>
 <body>
-<div class="jump-veil" id="veil" aria-hidden="true"></div>
 <div class="preloader" id="preloader" role="status" aria-label="Loading">
   <div class="px8" aria-hidden="true"><i class="b tl"></i><i class="b tr"></i><i class="b br"></i><i class="b bl"></i><i class="a tl"></i><i class="a tr"></i><i class="a br"></i><i class="a bl"></i></div>
 </div>
@@ -693,7 +690,7 @@ function passAb(resLow, c1, c2) {
    and can be grabbed and thrown. Strobe: the cats stay put and step through their frames;
    the markers every 4 cats really turn, so the motion reads even when the frames step slowly.
    ====================================================================== */
-let snap = false;   // set by in-page links: jump without replaying the scroll animations
+let snap = false, ringHold = null;   // set by in-page links: jump without replaying the scroll animations / keep the ring still
 let thetaS = null, thetaU = 0, theta = 0, omega = 0, dragging = false, lastA = 0, samples = [], lastKey = null, topIdx = -1;
 const local = e => { const r = stage.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
 const angleAt = e => { const p = local(e); return Math.atan2(p.y - cy, p.x - cx); };
@@ -755,6 +752,7 @@ function frame(now) {
     const tr = track.getBoundingClientRect(), span = Math.max(1, tr.height - innerHeight);
     const target = reduce ? 0 : Math.max(0, -tr.top) / span * CFG.turns * TAU;
     if (thetaS === null || snap) { thetaS = target; snap = false; }   // after a reload or a jump: start where the page is, no spin
+    if (ringHold !== null) thetaS = ringHold;
     thetaS += (target - thetaS) * (1 - Math.exp(-CFG.follow * dt));
     if (!dragging) {
       thetaU += omega * dt;
@@ -826,26 +824,40 @@ bandLayout();
   new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !reduce) v.play().catch(() => {}); else v.pause(); }).observe(v);
 }
 
-/* in-page links (Contact, Take the leap, the logo): a quick fade and a cut, instead of scrolling through
-   the pinned hero and testimonial at high speed */
-const veil = $('#veil');
+/* in-page links (Contact, Take the leap, the logo): skip the long way through the pinned hero and testimonial,
+   then glide only the last screen — the contact section slides up from the bottom, or the hero comes back from under the page */
+let gliding = false;
+function glide(from, to, ms, done) {
+  const t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    scrollTo(0, from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(step); else { gliding = false; done && done(); }
+  };
+  gliding = true; requestAnimationFrame(step);
+}
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
-  if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || gliding) return;
   const id = a.getAttribute('href').slice(1), dest = id ? document.getElementById(id) : null;
   if (!dest) return;
   e.preventDefault();
-  const go = () => {
-    const y = id === 'top' ? 0 : dest.getBoundingClientRect().top + scrollY;
-    snap = true; qSnap = true;
-    scrollTo({top: y, behavior: 'instant'});
-    history.replaceState(null, '', id === 'top' ? location.pathname : '#' + id);
-    const f = dest.querySelector('h2'); if (f && id !== 'top') { f.setAttribute('tabindex', '-1'); f.focus({preventScroll: true}); }
-  };
-  if (reduce) { go(); return; }
-  veil.style.background = getComputedStyle(id === 'top' ? stage : dest).backgroundColor;
-  veil.classList.add('on');
-  setTimeout(() => { go(); requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on'))); }, 230);
+  const vh = innerHeight, ms = reduce ? 0 : 900;
+  if (id === 'top') {
+    /* back to the top: start with the dark section filling the screen, slide it away, land at the very top
+       (the ring keeps its starting pose the whole time) */
+    const pinEnd = track.offsetHeight - vh;
+    ringHold = 0;
+    const land = () => { scrollTo(0, 0); ringHold = null; snap = true; history.replaceState(null, '', location.pathname); };
+    if (scrollY > pinEnd + vh) { snap = true; qSnap = true; scrollTo(0, pinEnd + vh); }
+    if (ms) glide(scrollY, pinEnd, ms, land); else land();
+    return;
+  }
+  const y = dest.getBoundingClientRect().top + scrollY;
+  /* jump to one screen above the target (the testimonial already at its end), then slide the target in from the bottom */
+  if (scrollY < y - vh) { snap = true; qSnap = true; scrollTo(0, y - vh); }
+  const done = () => { history.replaceState(null, '', '#' + id); const f = dest.querySelector('h2'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({preventScroll: true}); } };
+  if (ms) glide(scrollY, y, ms, done); else { scrollTo(0, y); done(); }
 });
 
 /* the fixed logo turns light while it is over the dark clients band */
