@@ -154,7 +154,7 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 
 /* ---------- CONTACT ---------- */
 /* contact + footer = one screen: the CTA brings the contact section to the very top */
-.last{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#d7d7d7}
+.last{position:relative;z-index:3;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#d7d7d7}   /* above the band, so the shape slides under it */
 /* text column as tall as the form: the email sits under the paragraph, level with SEND */
 .contact{flex:1 0 auto;background:#d7d7d7;padding:170px var(--edge) 40px;display:grid;grid-template-columns:463.5px 522px;justify-content:space-between;align-content:start;align-items:stretch;column-gap:48px;row-gap:56px;scroll-margin-top:0}
 .contact-intro{width:463.5px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
