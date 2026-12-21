@@ -84,7 +84,8 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .frame{position:absolute;z-index:3;left:50%;top:50%;width:calc(1440 * var(--u));height:calc(900 * var(--u));translate:-50% -50%;pointer-events:none}
 .frame>*{pointer-events:auto}
 .headline{position:absolute;left:0;right:0;top:calc(440 * var(--u));margin:0;text-align:center;color:var(--ink);
-  font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none}
+  font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none;
+  padding:.35em 0;margin:-.35em 0}   /* room for the descenders: Safari cuts the blur at the box */
 .headline span{display:block;white-space:nowrap}
 .cta{position:absolute;left:50%;top:calc(566 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
   min-width:219px;height:36px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;color:var(--ink);cursor:pointer;
@@ -135,7 +136,7 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .q-layer{position:absolute;inset:0}
 .q-layer.sharp{-webkit-mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%);mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%)}
 .q-layer.soft{filter:blur(3.3px);-webkit-mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%);mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%)}
-.quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-stretch:125%;font-size:var(--qs);line-height:1.1;color:#fff;
+.quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-stretch:125%;font-size:var(--qs);line-height:1.1;color:#fff;text-shadow:0 1px 22px rgba(21,21,27,.5);
   will-change:transform}
 .author{display:flex;align-items:center;gap:22px;margin:43px 0 0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:#c7c7f9}
 .author .ava{width:29px;height:29px;flex:none;background:var(--accent);overflow:hidden}
@@ -348,10 +349,11 @@ html.is-loading{overflow:hidden}
       </figure>
 
       <div class="dots" id="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
-      <!-- test: real footage masked into the shape (the turn is already at half speed in the file); ?shape=fur = the old purple one -->
-      <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape-dg-poster.jpg" data-rate="1" aria-hidden="true">
-        <source src="assets/shape-dg.webm" type="video/webm">
-        <source src="assets/shape-dg.mp4" type="video/mp4">
+      <!-- test: real footage masked into the shape (the turn is already at half speed in the file), blurred and dimmed so it does not fight the quote;
+           ?shape=sharp = the same footage unblurred, ?shape=fur = the old purple one -->
+      <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape-dg-soft-poster.jpg" data-rate="1" aria-hidden="true">
+        <source src="assets/shape-dg-soft.webm" type="video/webm">
+        <source src="assets/shape-dg-soft.mp4" type="video/mp4">
       </video>
     </div>
   </section>
@@ -923,9 +925,10 @@ bandLayout();
 /* the video only plays while it can be seen (the purple one at half speed) */
 {
   const v = shape;
-  if (new URLSearchParams(location.search).get('shape') === 'fur') {
-    v.dataset.rate = '.5'; v.poster = 'assets/shape3d-poster.jpg';
-    const [w, m] = v.querySelectorAll('source'); w.src = 'assets/shape3d.webm'; m.src = 'assets/shape3d.mp4'; v.load();
+  const alt = ({fur: ['shape3d', '.5'], sharp: ['shape-dg', '1']})[new URLSearchParams(location.search).get('shape')];
+  if (alt) {
+    v.dataset.rate = alt[1]; v.poster = `assets/${alt[0]}-poster.jpg`;
+    const [w, m] = v.querySelectorAll('source'); w.src = `assets/${alt[0]}.webm`; m.src = `assets/${alt[0]}.mp4`; v.load();
   }
   const slow = () => { v.playbackRate = +v.dataset.rate || 1; };
   slow(); v.addEventListener('loadedmetadata', slow); v.addEventListener('play', slow);
