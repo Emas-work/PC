@@ -136,7 +136,7 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .q-layer{position:absolute;inset:0}
 .q-layer.sharp{-webkit-mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%);mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%)}
 .q-layer.soft{filter:blur(3.3px);-webkit-mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%);mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%)}
-.quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-stretch:125%;font-size:var(--qs);line-height:1.1;color:#fff;text-shadow:0 1px 22px rgba(21,21,27,.5);
+.quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-stretch:125%;font-size:var(--qs);line-height:1.1;color:#fff;
   will-change:transform}
 .author{display:flex;align-items:center;gap:22px;margin:43px 0 0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:#c7c7f9}
 .author .ava{width:29px;height:29px;flex:none;background:var(--accent);overflow:hidden}
@@ -349,11 +349,11 @@ html.is-loading{overflow:hidden}
       </figure>
 
       <div class="dots" id="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
-      <!-- test: real footage masked into the shape (the turn is already at half speed in the file), blurred and dimmed so it does not fight the quote;
-           ?shape=sharp = the same footage unblurred, ?shape=fur = the old purple one -->
-      <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape-dg-soft-poster.jpg" data-rate="1" aria-hidden="true">
-        <source src="assets/shape-dg-soft.webm" type="video/webm">
-        <source src="assets/shape-dg-soft.mp4" type="video/mp4">
+      <!-- test: real footage masked into the shape (the turn is already at half speed in the file), mapped onto the brand violet;
+           ?shape=sharp = original colours, ?shape=soft = blurred, ?shape=fur = the old purple one -->
+      <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape-dg-violet-poster.jpg" data-rate="1" aria-hidden="true">
+        <source src="assets/shape-dg-violet.webm" type="video/webm">
+        <source src="assets/shape-dg-violet.mp4" type="video/mp4">
       </video>
     </div>
   </section>
@@ -838,11 +838,11 @@ function textFx(bandTop) {
     const r = el.getBoundingClientRect(), dist = bandTop - r.bottom, reach = H * .3;
     /* nothing while the dark section is still below the screen; it builds up over its first 60 px */
     const e = reduce ? 0 : (1 - ss(0, reach, dist)) * ss(0, 60, H - bandTop);
-    if (e < .003) { if (fxOn.has(el)) { el.style.filter = el.style.opacity = el.style.textShadow = ''; fxOn.delete(el); } continue; }
+    if (e < .003) { if (fxOn.has(el)) { el.style.filter = el.style.opacity = el.style.textShadow = el.style.boxShadow = ''; fxOn.delete(el); } continue; }
     fxOn.add(el);
     const b = (9 * e).toFixed(2), c = (5 * e).toFixed(2), sh = `0 -${c}px rgba(255,72,0,.9), 0 ${c}px rgba(32,96,255,.9)`;
     el.style.opacity = (1 - .75 * e).toFixed(3);
-    if (el.classList.contains('cta')) el.style.filter = `blur(${b}px) drop-shadow(0 -${c}px rgba(255,72,0,.9)) drop-shadow(0 ${c}px rgba(32,96,255,.9))`;
+    if (el.classList.contains('cta')) { el.style.filter = `blur(${b}px) drop-shadow(0 -${c}px rgba(255,72,0,.9)) drop-shadow(0 ${c}px rgba(32,96,255,.9))`; el.style.boxShadow = '0 0 0 40px rgba(255,255,255,.004)'; }   // Safari: room for the blur
     else { el.style.filter = `blur(${b}px)`; el.style.textShadow = sh; }   // no SVG grain while blurred: some browsers clip it
   }
 }
@@ -925,7 +925,7 @@ bandLayout();
 /* the video only plays while it can be seen (the purple one at half speed) */
 {
   const v = shape;
-  const alt = ({fur: ['shape3d', '.5'], sharp: ['shape-dg', '1']})[new URLSearchParams(location.search).get('shape')];
+  const alt = ({fur: ['shape3d', '.5'], sharp: ['shape-dg', '1'], soft: ['shape-dg-soft', '1']})[new URLSearchParams(location.search).get('shape')];
   if (alt) {
     v.dataset.rate = alt[1]; v.poster = `assets/${alt[0]}-poster.jpg`;
     const [w, m] = v.querySelectorAll('source'); w.src = `assets/${alt[0]}.webm`; m.src = `assets/${alt[0]}.mp4`; v.load();
