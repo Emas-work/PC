@@ -119,6 +119,9 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 /* clients + testimonial: a full screen that stays put while the quote slides sideways, then the page moves on */
 .clients-band{position:relative;background:var(--ink);color:#fff;height:calc(100vh + var(--travel,0px));height:calc(100svh + var(--travel,0px))}
 .band-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:116px var(--edge) 0;background:var(--ink)}   /* own background: the video's black blends away against it */
+/* clip only sideways (the quote): the sliding shape may run past the bottom — on phones the screen is taller than 100svh once the toolbar hides */
+@supports (overflow:clip){.gl-shape .band-sticky{overflow:visible;overflow-x:clip}}
+.gl-shape .shape3d{mix-blend-mode:normal}   /* the WebGL shape does the screen blend itself, with real transparency around it */
 .clients{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:19px;text-align:center}
 .clients p{margin:0;font:400 15px/1.2 var(--mono);letter-spacing:.015em}
 .clients .kicker{font-size:12px;margin-bottom:0}
@@ -856,9 +859,10 @@ const shapeFx = (() => {
   const v = $('#shape3d');
   if (new URLSearchParams(location.search).get('shape') || reduce) return null;
   const c = document.createElement('canvas');
-  let gl = null; try { gl = c.getContext('webgl2', {alpha: false, antialias: false, premultipliedAlpha: false}); } catch (e) {}
+  let gl = null; try { gl = c.getContext('webgl2', {alpha: true, antialias: false, premultipliedAlpha: true}); } catch (e) {}
   if (!gl) return null;
   c.className = v.className; c.id = v.id; c.setAttribute('aria-hidden', 'true'); v.replaceWith(c);
+  document.getElementById('band').classList.add('gl-shape');
   const mk = (name, rate) => {
     const e = document.createElement('video');
     e.muted = true; e.loop = true; e.playsInline = true; e.setAttribute('playsinline', ''); e.setAttribute('muted', ''); e.preload = 'auto'; e.dataset.rate = rate;
@@ -886,10 +890,12 @@ void main(){
     for (int i = 0; i < 8; i++) { float a = float(i) * .785398 + .39; b += fill(q + r * vec2(cos(a), sin(a)), l) * .1; }
     col = mix(col, b, smoothstep(0., .35, blur));
   }
-  o = vec4(col * m, 1.);
+  vec3 ink = vec3(21., 21., 27.) / 255.;
+  vec3 scr = 1. - (1. - col) * (1. - ink);   // what 'screen' over the dark section gives
+  o = vec4(scr * m, m);                        // premultiplied: transparent around the outline
 }`));
   gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { c.replaceWith(v); mv.remove(); fv.remove(); return null; }
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { c.replaceWith(v); mv.remove(); fv.remove(); document.getElementById('band').classList.remove('gl-shape'); return null; }
   gl.useProgram(pr);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
