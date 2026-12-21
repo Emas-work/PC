@@ -348,9 +348,10 @@ html.is-loading{overflow:hidden}
       </figure>
 
       <div class="dots" id="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
-      <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape3d-poster.jpg" aria-hidden="true">
-        <source src="assets/shape3d.webm" type="video/webm">
-        <source src="assets/shape3d.mp4" type="video/mp4">
+      <!-- test: real footage masked into the shape (the turn is already at half speed in the file); ?shape=fur = the old purple one -->
+      <video class="shape3d" id="shape3d" autoplay muted loop playsinline preload="auto" poster="assets/shape-dg-poster.jpg" data-rate="1" aria-hidden="true">
+        <source src="assets/shape-dg.webm" type="video/webm">
+        <source src="assets/shape-dg.mp4" type="video/mp4">
       </video>
     </div>
   </section>
@@ -840,7 +841,7 @@ function textFx(bandTop) {
     const b = (9 * e).toFixed(2), c = (5 * e).toFixed(2), sh = `0 -${c}px rgba(255,72,0,.9), 0 ${c}px rgba(32,96,255,.9)`;
     el.style.opacity = (1 - .75 * e).toFixed(3);
     if (el.classList.contains('cta')) el.style.filter = `blur(${b}px) drop-shadow(0 -${c}px rgba(255,72,0,.9)) drop-shadow(0 ${c}px rgba(32,96,255,.9))`;
-    else { el.style.filter = (el.classList.contains('headline') ? 'url(#hgrain) ' : '') + `blur(${b}px)`; el.style.textShadow = sh; }
+    else { el.style.filter = `blur(${b}px)`; el.style.textShadow = sh; }   // no SVG grain while blurred: some browsers clip it
   }
 }
 
@@ -919,9 +920,14 @@ addEventListener('scroll', bandScroll, {passive: true});
 addEventListener('resize', bandLayout);
 document.fonts && document.fonts.ready.then(bandLayout);
 bandLayout();
-/* the video only plays while it can be seen, at half speed */
+/* the video only plays while it can be seen (the purple one at half speed) */
 {
-  const v = shape, slow = () => { v.playbackRate = .5; };
+  const v = shape;
+  if (new URLSearchParams(location.search).get('shape') === 'fur') {
+    v.dataset.rate = '.5'; v.poster = 'assets/shape3d-poster.jpg';
+    const [w, m] = v.querySelectorAll('source'); w.src = 'assets/shape3d.webm'; m.src = 'assets/shape3d.mp4'; v.load();
+  }
+  const slow = () => { v.playbackRate = +v.dataset.rate || 1; };
   slow(); v.addEventListener('loadedmetadata', slow); v.addEventListener('play', slow);
   if (reduce) v.removeAttribute('autoplay');
   new IntersectionObserver(es => { const on = es[0].isIntersecting; if (on && !reduce) v.play().catch(() => {}); else v.pause(); }).observe(v);
