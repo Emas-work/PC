@@ -86,15 +86,14 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .headline{position:absolute;left:0;right:0;top:calc(440 * var(--u));margin:0;text-align:center;color:var(--ink);
   font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none}
 .headline span{display:block;white-space:nowrap}
-.cta{position:absolute;left:50%;top:calc(566 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
-  min-width:219px;height:36px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;
+.cta{position:absolute;left:50%;top:calc(566 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
+  min-width:219px;height:36px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;color:var(--ink);cursor:pointer;
+  background-color:transparent;background-image:linear-gradient(90deg,var(--accent-press) calc(var(--p) * 100%),transparent 0);
   font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;--p:0;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent;
   transition:background-color .2s ease-out,transform .12s ease-out}
 /* hold to leap: the fill is the progress */
-.cta::before{content:"";position:absolute;inset:0;background:var(--accent-press);transform:scaleX(var(--p));transform-origin:0 50%}
-.cta span{position:relative;z-index:1}
-.cta:hover,.cta.holding{background:var(--accent);border-color:var(--accent);color:#fff}
+.cta:hover,.cta.holding{background-color:var(--accent);border-color:var(--accent);color:#fff}
 .cta:active{transform:translateY(1px)}
 .cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* services: two rows, centred on a column of small squares */
@@ -189,8 +188,9 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .footer{background:#d7d7d7;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:60px max(34px,calc(50% - 900px + 34px)) 0}
 .footer p{margin:0 0 16.4px;font:400 15px/1.2 var(--mono);letter-spacing:.015em;white-space:nowrap}
 .footer p:last-child{text-align:right}
-.social{display:flex;gap:18px;margin:0;padding:0;list-style:none}
-.social a{display:grid;place-items:center;width:28px;height:28px;color:var(--ink);transition:color .2s ease-out}
+.social{display:flex;gap:18px;margin:0 0 20px;padding:0;list-style:none}
+.social svg{display:block}
+.social a{display:block;width:22px;height:22px;color:var(--ink);transition:color .2s ease-out}
 .social a:hover{color:var(--accent)}
 .social a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .foot-cat{width:76px;height:52px;image-rendering:pixelated}
@@ -397,7 +397,7 @@ html.is-loading{overflow:hidden}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <!-- headline: monotone noise (black 25%, fine) -->
-    <filter id="hgrain" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+    <filter id="hgrain" x="-15%" y="-60%" width="130%" height="220%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="7" result="noise"/>
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="noiseA"/>
       <feComponentTransfer in="noiseA" result="speck"><feFuncA type="discrete" tableValues="0 0.25"/></feComponentTransfer>
@@ -737,7 +737,8 @@ function passAb(resLow, c1, c2) {
 /* "Take the leap.": press and hold. The fill shows progress, the ring starts turning (slow, then faster) and the dark
    section peeks in from the bottom (up to 15% of the screen). At 100% the page glides to section 2 on its own,
    the same way scrolling gets there. Let go early and everything eases back. */
-const LEAP = {hold: 1.2, w: 7, rise: .15, glide: 1300};
+const LEAP = {hold: 1.2, w: 4.2, rise: .15, glide: 2000};   // w: top speed (rad/s), reached early; glide: the slow ride to section 2
+let leapFreeze = false;
 let leapP = 0, leapHolding = false, leapAuto = false, leapDown = 0, leapRebase = false;
 let snap = false, ringHold = null;   // set by in-page links: jump without replaying the scroll animations / keep the ring still
 let thetaS = null, thetaU = 0, theta = 0, omega = 0, dragging = false, lastA = 0, samples = [], lastKey = null, topIdx = -1;
@@ -804,10 +805,11 @@ function frame(now) {
     if (leapRebase) { thetaU += thetaS - target; thetaS = target; leapRebase = false; }   // leap: same angle across the jump
     if (leapHolding || (leapP > 0 && !leapAuto)) leapStep(); else leapLast = 0;
     if (ringHold !== null) thetaS = ringHold;
-    thetaS += (target - thetaS) * (1 - Math.exp(-CFG.follow * dt));
+    /* during the leap's ride the ring keeps the speed it had when the button filled, instead of following the fast scroll */
+    if (!leapFreeze) thetaS += (target - thetaS) * (1 - Math.exp(-CFG.follow * dt));
     if (!dragging) {
       thetaU += omega * dt;
-      omega *= Math.exp(-CFG.friction * dt);
+      if (!leapFreeze) omega *= Math.exp(-CFG.friction * dt);
       if (Math.abs(omega) < .02) omega = 0;
     }
     theta = thetaS + thetaU;
@@ -845,8 +847,9 @@ function textFx(bandTop) {
 /* clients + testimonial: the section stays put while the quote slides left with the scroll, then the page moves on */
 const qwin = $('#quote-window'), quotes = [...qwin.querySelectorAll('.quote')], shape = $('#shape3d');
 /* after the quote: one more screen-ish of scroll before the contact section comes in.
-   ?pause=a: everything holds still for it; ?pause=b (default): the page holds and the shape slides down */
-const PAUSE_MODE = (new URLSearchParams(location.search).get('pause') || 'b').toLowerCase() === 'a' ? 'a' : 'b';
+   ?pause=a: everything holds still for it; ?pause=b: the page holds and the shape slides down;
+   ?pause=c (default): a shorter hold, the shape starts sliding down and keeps going while the contact section comes up */
+const PAUSE_MODE = ({a: 'a', b: 'b'})[(new URLSearchParams(location.search).get('pause') || '').toLowerCase()] || 'c';
 let qPause = 0;
 let qTravel = 0, qHold = 0, qx = 0, qTarget = 0, qRun = false, qLast = 0, qSnap = false, sy = 0, syTarget = 0;
 const Q_SPEED = 1.15;                                          // horizontal px per scrolled px (slower than before)
@@ -855,7 +858,7 @@ function bandLayout() {
   const tw = quotes[0].scrollWidth, ww = qwin.clientWidth - 48;
   qTravel = Math.max(0, tw - ww * .6);                         // until "THANK YOU!" sits in the sharp part
   qHold = Math.round(innerHeight * .35);                        // a short pause before the quote starts to move
-  qPause = Math.round(innerHeight * .75);
+  qPause = Math.round(innerHeight * (PAUSE_MODE === 'c' ? .45 : .75));
   band.style.setProperty('--travel', Math.round(qHold + qTravel / Q_SPEED + qPause) + 'px');
   bandScroll();
 }
@@ -867,7 +870,8 @@ function bandScroll() {
      in A it lags behind as the section leaves */
   const pinP = cl(scrolled / qEnd), pauseP = cl((scrolled - qEnd) / qPause), exitP = cl((vh - r.bottom) / vh);
   const e = pauseP * pauseP * (3 - 2 * pauseP);
-  syTarget = 30 * pinP * uPx() + (PAUSE_MODE === 'b' ? e * vh * .42 : 170 * exitP * uPx());
+  const cP = cl((scrolled - qEnd) / (qPause + vh)), cE = cP * cP * (3 - 2 * cP);   // C: one slide over the hold and the exit
+  syTarget = 30 * pinP * uPx() + (PAUSE_MODE === 'b' ? e * vh * .42 : PAUSE_MODE === 'c' ? cE * vh * .62 : 170 * exitP * uPx());
   dotsCheck(r, vh);
   if (!qRun) { qRun = true; qLast = performance.now(); requestAnimationFrame(qTick); }
 }
@@ -926,10 +930,10 @@ bandLayout();
 /* in-page links (Contact, Take the leap, the logo): skip the long way through the pinned hero and testimonial,
    then glide only the last screen — the contact section slides up from the bottom, or the hero comes back from under the page */
 let gliding = false;
-function glide(from, to, ms, done) {
+function glide(from, to, ms, done, soft) {
   const t0 = performance.now();
   const step = t => {
-    const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const k = Math.min(1, (t - t0) / ms), e = soft ? (1 - Math.cos(Math.PI * k)) / 2 : k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     scrollTo(0, from + (to - from) * e);
     if (k < 1) requestAnimationFrame(step); else { gliding = false; done && done(); }
   };
@@ -972,7 +976,7 @@ let leapLast = 0;
 function leapStep() {
   const now = performance.now(), dt = Math.min(.1, leapLast ? (now - leapLast) / 1000 : 0); leapLast = now;   // wall clock: same 1.2 s on slow phones
   leapP = Math.min(1, Math.max(0, leapP + (leapHolding ? dt / LEAP.hold : -dt / (LEAP.hold * .6))));
-  if (leapHolding) { const w = LEAP.w * Math.pow(leapP, 1.4) + .8; omega += (w - omega) * (1 - Math.exp(-6 * dt)); }
+  if (leapHolding) { const w = LEAP.w * (1 - Math.pow(1 - leapP, 2.4)) + .6; omega += (w - omega) * (1 - Math.exp(-9 * dt)); }
   leapApply();
   if (leapHolding && leapP >= 1) leapGo();
 }
@@ -1001,12 +1005,12 @@ function leapGo() {
   const vh = innerHeight, trackH = track.offsetHeight;
   /* swap the peek for real scrolling at the same spot, then glide the rest */
   const startY = reduce ? trackH : Math.max(scrollY, trackH - vh * (1 - LEAP.rise * leapP));
-  leapP = 0; leapApply(); leapRebase = true; qSnap = true;
+  leapP = 0; leapApply(); leapFreeze = !reduce; qSnap = true;
   scrollTo({top: startY, behavior: 'instant'});
   leapLabel.textContent = LEAP_TEXT;
   if (reduce) { leapAuto = false; return; }
   lockInput(true);
-  glide(startY, trackH, LEAP.glide, () => { lockInput(false); leapAuto = false; });
+  glide(startY, trackH, LEAP.glide, () => { lockInput(false); leapAuto = false; leapFreeze = false; leapRebase = true; }, true);
 }
 leapBtn.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); leapBtn.setPointerCapture(e.pointerId); leapStart(); });
 leapBtn.addEventListener('pointerup', leapEnd);
