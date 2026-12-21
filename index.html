@@ -63,9 +63,9 @@ a{color:inherit}
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:flex-start;justify-content:space-between;padding:40px var(--edge);pointer-events:none}
 .nav>*{pointer-events:auto}
 .brand img{transition:filter .25s ease-out}
-.brand span{transition:color .25s ease-out}
+.brand span{transition:color .25s ease-out,opacity .25s ease-out}
 .nav.on-dark .brand img{filter:invert(1)}
-.nav.on-dark .brand span{color:#fff}
+.nav.on-dark .brand span{color:#fff;opacity:0}
 .nav-cta{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;
   font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;transition:background-color .2s ease-out,color .2s ease-out,transform .12s ease-out}
 .nav-cta:hover{background:#4a4a55}
@@ -86,12 +86,16 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .headline{position:absolute;left:0;right:0;top:calc(440 * var(--u));margin:0;text-align:center;color:var(--ink);
   font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none}
 .headline span{display:block;white-space:nowrap}
-.cta{position:absolute;left:50%;top:calc(566 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
-  min-width:219px;height:36px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);
-  font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;
+.cta{position:absolute;left:50%;top:calc(566 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
+  min-width:219px;height:36px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;
+  font:400 15px/1 var(--mono);text-decoration:none;white-space:nowrap;--p:0;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent;
   transition:background-color .2s ease-out,transform .12s ease-out}
-.cta:hover{background:var(--accent);border-color:var(--accent);color:#fff}
-.cta:active{background:var(--accent-press);border-color:var(--accent-press);color:#fff;transform:translateY(1px)}
+/* hold to leap: the fill is the progress */
+.cta::before{content:"";position:absolute;inset:0;background:var(--accent-press);transform:scaleX(var(--p));transform-origin:0 50%}
+.cta span{position:relative;z-index:1}
+.cta:hover,.cta.holding{background:var(--accent);border-color:var(--accent);color:#fff}
+.cta:active{transform:translateY(1px)}
 .cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* services: two rows, centred on a column of small squares */
 .labels{position:absolute;left:0;right:0;bottom:calc(35 * var(--u));display:flex;flex-direction:column;align-items:center;gap:11px;margin:0;padding:0;list-style:none;
@@ -185,6 +189,10 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .footer{background:#d7d7d7;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;padding:60px max(34px,calc(50% - 900px + 34px)) 0}
 .footer p{margin:0 0 16.4px;font:400 15px/1.2 var(--mono);letter-spacing:.015em;white-space:nowrap}
 .footer p:last-child{text-align:right}
+.social{display:flex;gap:18px;margin:0;padding:0;list-style:none}
+.social a{display:grid;place-items:center;width:28px;height:28px;color:var(--ink);transition:color .2s ease-out}
+.social a:hover{color:var(--accent)}
+.social a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .foot-cat{width:76px;height:52px;image-rendering:pixelated}
 
 /* ---------- PRELOADER ---------- */
@@ -220,6 +228,7 @@ html.is-loading{overflow:hidden}
   .footer{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;padding:40px 20px 0}
   .footer p{margin:0;white-space:normal}
   .footer p:last-child{text-align:center}
+  .social{margin:0}
   .foot-cat{order:3}
 }
 @media (max-width:760px){
@@ -307,7 +316,7 @@ html.is-loading{overflow:hidden}
     <div class="frame" id="frame">
       <div class="ring-slot" aria-hidden="true"></div>
       <h1 class="headline" id="hero-title"><span>Bold brands.</span><span>Clean landings.</span></h1>
-      <a class="cta" href="#contact">Take the leap.</a>
+      <button class="cta" type="button" id="leap" aria-label="Take the leap: press and hold to go to the next section"><span id="leap-label">Take the leap.</span></button>
       <ul class="labels" aria-label="Services">
         <li style="--i:0"><span>Motion Identities</span><i class="sep" aria-hidden="true"></i><span>Crafted × AI Campaigns</span></li>
         <li style="--i:1"><span>Interactive Experiences</span><i class="sep" aria-hidden="true"></i><span>Brand Systems</span></li>
@@ -332,8 +341,8 @@ html.is-loading{overflow:hidden}
 
       <figure class="testimonial" id="testimonial">
         <blockquote class="quote-window" id="quote-window">
-          <div class="q-layer sharp"><p class="quote">“Let me just say - we are so, so, so, SO grateful for you, your team, and the consistently fantastic quality of your work. THANK YOU!</p></div>
-          <div class="q-layer soft" aria-hidden="true"><p class="quote">“Let me just say - we are so, so, so, SO grateful for you, your team, and the consistently fantastic quality of your work. THANK YOU!</p></div>
+          <div class="q-layer sharp"><p class="quote">“The team at Plumcat is fantastic to work with. They jump in and get up to speed quickly, turn work around even faster, and are experts in their craft.</p></div>
+          <div class="q-layer soft" aria-hidden="true"><p class="quote">“The team at Plumcat is fantastic to work with. They jump in and get up to speed quickly, turn work around even faster, and are experts in their craft.</p></div>
         </blockquote>
         <figcaption class="author"><span class="ava"><img src="assets/myra.png" width="64" height="64" alt="Myra El-Bayoumi" loading="lazy"></span><span>Myra El-Bayoumi, CMO<b></b>Deepgram</span></figcaption>
       </figure>
@@ -351,10 +360,10 @@ html.is-loading{overflow:hidden}
     <div class="contact-intro">
       <div>
         <p class="eyebrow">CONTACT</p>
-        <h2 id="contact-title">Hello there!</h2>
-        <p class="contact-body">We craft high-end animated content from scratch — explainers, brand films, web animations and more</p>
+        <h2 id="contact-title">Ready to leap?</h2>
+        <p class="contact-body">Motion identities, brand systems, campaigns and activations for brands that refuse to run in place. Drop us a line, we’ll take it from there.</p>
       </div>
-      <button class="mail" type="button" id="mail" data-copy="info@plumcat.com" title="Copy" aria-live="polite">info@plumcat.com</button>
+      <button class="mail" type="button" id="mail" data-copy="info@plumcatstudio.com" title="Copy" aria-live="polite">info@plumcatstudio.com</button>
     </div>
 
     <form class="form" id="form" novalidate>
@@ -374,7 +383,11 @@ html.is-loading{overflow:hidden}
   </section>
 
   <footer class="footer">
-    <p>On brand. On time. From first project to long-term partnership.</p>
+    <ul class="social" aria-label="Plumcat on social media">
+      <!-- TODO: real profile links -->
+      <li><a href="#" data-todo aria-label="Plumcat on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></li>
+      <li><a href="#" data-todo aria-label="Plumcat on Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 0 1-1.38-.9 3.72 3.72 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.88 5.88 0 0 0-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg></a></li>
+    </ul>
     <canvas class="foot-cat" id="foot-cat" width="76" height="52" aria-hidden="true"></canvas>
     <p>© Plumcat Studio <span id="year">2026</span></p>
   </footer>
@@ -721,6 +734,11 @@ function passAb(resLow, c1, c2) {
    and can be grabbed and thrown. Strobe: the cats stay put and step through their frames;
    the markers every 4 cats really turn, so the motion reads even when the frames step slowly.
    ====================================================================== */
+/* "Take the leap.": press and hold. The fill shows progress, the ring starts turning (slow, then faster) and the dark
+   section peeks in from the bottom (up to 15% of the screen). At 100% the page glides to section 2 on its own,
+   the same way scrolling gets there. Let go early and everything eases back. */
+const LEAP = {hold: 1.2, w: 7, rise: .15, glide: 1300};
+let leapP = 0, leapHolding = false, leapAuto = false, leapDown = 0, leapRebase = false;
 let snap = false, ringHold = null;   // set by in-page links: jump without replaying the scroll animations / keep the ring still
 let thetaS = null, thetaU = 0, theta = 0, omega = 0, dragging = false, lastA = 0, samples = [], lastKey = null, topIdx = -1;
 const local = e => { const r = stage.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
@@ -783,6 +801,8 @@ function frame(now) {
     const tr = track.getBoundingClientRect(), span = Math.max(1, tr.height - innerHeight);
     const target = reduce ? 0 : Math.max(0, -tr.top) / span * CFG.turns * TAU;
     if (thetaS === null || snap) { thetaS = target; snap = false; }   // after a reload or a jump: start where the page is, no spin
+    if (leapRebase) { thetaU += thetaS - target; thetaS = target; leapRebase = false; }   // leap: same angle across the jump
+    if (leapHolding || (leapP > 0 && !leapAuto)) leapStep(); else leapLast = 0;
     if (ringHold !== null) thetaS = ringHold;
     thetaS += (target - thetaS) * (1 - Math.exp(-CFG.follow * dt));
     if (!dragging) {
@@ -824,6 +844,10 @@ function textFx(bandTop) {
 
 /* clients + testimonial: the section stays put while the quote slides left with the scroll, then the page moves on */
 const qwin = $('#quote-window'), quotes = [...qwin.querySelectorAll('.quote')], shape = $('#shape3d');
+/* after the quote: one more screen-ish of scroll before the contact section comes in.
+   ?pause=a: everything holds still for it; ?pause=b (default): the page holds and the shape slides down */
+const PAUSE_MODE = (new URLSearchParams(location.search).get('pause') || 'b').toLowerCase() === 'a' ? 'a' : 'b';
+let qPause = 0;
 let qTravel = 0, qHold = 0, qx = 0, qTarget = 0, qRun = false, qLast = 0, qSnap = false, sy = 0, syTarget = 0;
 const Q_SPEED = 1.15;                                          // horizontal px per scrolled px (slower than before)
 const uPx = () => Math.min(1.6, Math.max(.55, Math.min(innerWidth * .069444, innerHeight * .11111)));
@@ -831,15 +855,19 @@ function bandLayout() {
   const tw = quotes[0].scrollWidth, ww = qwin.clientWidth - 48;
   qTravel = Math.max(0, tw - ww * .6);                         // until "THANK YOU!" sits in the sharp part
   qHold = Math.round(innerHeight * .35);                        // a short pause before the quote starts to move
-  band.style.setProperty('--travel', Math.round(qHold + qTravel / Q_SPEED) + 'px');
+  qPause = Math.round(innerHeight * .75);
+  band.style.setProperty('--travel', Math.round(qHold + qTravel / Q_SPEED + qPause) + 'px');
   bandScroll();
 }
 function bandScroll() {
   const r = band.getBoundingClientRect(), vh = innerHeight, span = Math.max(1, r.height - vh);
-  qTarget = Math.min(1, Math.max(0, (-r.top - qHold) / Math.max(1, span - qHold))) * qTravel;
-  /* the shape drifts a little while pinned and lags behind as the section leaves (more depth, less static) */
-  const pinP = Math.min(1, Math.max(0, -r.top / span)), exitP = Math.min(1, Math.max(0, (vh - r.bottom) / vh));
-  syTarget = (30 * pinP + 170 * exitP) * uPx();
+  const cl = x => Math.min(1, Math.max(0, x)), scrolled = -r.top, qEnd = Math.max(qHold + 1, span - qPause);
+  qTarget = cl((scrolled - qHold) / (qEnd - qHold)) * qTravel;
+  /* the shape drifts a little while the quote moves; then the pause (A: still, B: it slides down towards the contact);
+     in A it lags behind as the section leaves */
+  const pinP = cl(scrolled / qEnd), pauseP = cl((scrolled - qEnd) / qPause), exitP = cl((vh - r.bottom) / vh);
+  const e = pauseP * pauseP * (3 - 2 * pauseP);
+  syTarget = 30 * pinP * uPx() + (PAUSE_MODE === 'b' ? e * vh * .42 : 170 * exitP * uPx());
   dotsCheck(r, vh);
   if (!qRun) { qRun = true; qLast = performance.now(); requestAnimationFrame(qTick); }
 }
@@ -909,6 +937,7 @@ function glide(from, to, ms, done) {
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (a && a.hasAttribute('data-todo')) { e.preventDefault(); return; }
   if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || gliding) return;
   const id = a.getAttribute('href').slice(1), dest = id ? document.getElementById(id) : null;
   if (!dest) return;
@@ -930,6 +959,66 @@ document.addEventListener('click', e => {
   const done = () => { history.replaceState(null, '', '#' + id); const f = dest.querySelector('h2'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({preventScroll: true}); } };
   if (ms) glide(scrollY, y, ms, done); else { scrollTo(0, y); done(); }
 });
+
+const leapBtn = $('#leap'), leapLabel = $('#leap-label'), LEAP_TEXT = leapLabel.textContent;
+let leapHintT = 0;
+function leapApply() {
+  leapBtn.style.setProperty('--p', leapP.toFixed(4));
+  if (leapP > 0) { const natTop = track.offsetHeight - scrollY, vh = innerHeight;
+    mainEl.style.transform = `translate3d(0,${Math.min(0, vh * (1 - LEAP.rise * leapP) - natTop).toFixed(1)}px,0)`; }
+  else mainEl.style.transform = '';
+}
+let leapLast = 0;
+function leapStep() {
+  const now = performance.now(), dt = Math.min(.1, leapLast ? (now - leapLast) / 1000 : 0); leapLast = now;   // wall clock: same 1.2 s on slow phones
+  leapP = Math.min(1, Math.max(0, leapP + (leapHolding ? dt / LEAP.hold : -dt / (LEAP.hold * .6))));
+  if (leapHolding) { const w = LEAP.w * Math.pow(leapP, 1.4) + .8; omega += (w - omega) * (1 - Math.exp(-6 * dt)); }
+  leapApply();
+  if (leapHolding && leapP >= 1) leapGo();
+}
+function leapStart() {
+  if (leapAuto || gliding) return;
+  if (reduce) { leapGo(); return; }
+  leapHolding = true; leapDown = performance.now(); leapBtn.classList.add('holding');
+}
+function leapEnd() {
+  if (!leapHolding) return;
+  leapHolding = false; leapBtn.classList.remove('holding');
+  if (performance.now() - leapDown < 250 && leapP < .3) leapHint();   // a plain click: show how it works
+}
+function leapHint() {
+  leapLabel.textContent = 'Hold to leap';
+  clearTimeout(leapHintT); leapHintT = setTimeout(() => { if (!leapHolding) leapLabel.textContent = LEAP_TEXT; }, 1800);
+}
+const lockKeys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '];
+const lockWheel = e => e.preventDefault(), lockKey = e => { if (lockKeys.includes(e.key)) e.preventDefault(); };
+function lockInput(on) {
+  const f = on ? addEventListener : removeEventListener;
+  f('wheel', lockWheel, {passive: false}); f('touchmove', lockWheel, {passive: false}); f('keydown', lockKey);
+}
+function leapGo() {
+  leapHolding = false; leapAuto = true; leapBtn.classList.remove('holding');
+  const vh = innerHeight, trackH = track.offsetHeight;
+  /* swap the peek for real scrolling at the same spot, then glide the rest */
+  const startY = reduce ? trackH : Math.max(scrollY, trackH - vh * (1 - LEAP.rise * leapP));
+  leapP = 0; leapApply(); leapRebase = true; qSnap = true;
+  scrollTo({top: startY, behavior: 'instant'});
+  leapLabel.textContent = LEAP_TEXT;
+  if (reduce) { leapAuto = false; return; }
+  lockInput(true);
+  glide(startY, trackH, LEAP.glide, () => { lockInput(false); leapAuto = false; });
+}
+leapBtn.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); leapBtn.setPointerCapture(e.pointerId); leapStart(); });
+leapBtn.addEventListener('pointerup', leapEnd);
+leapBtn.addEventListener('pointercancel', leapEnd);
+leapBtn.addEventListener('lostpointercapture', leapEnd);
+leapBtn.addEventListener('contextmenu', e => e.preventDefault());
+leapBtn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) leapStart(); } });
+leapBtn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); leapEnd(); } });
+if (matchMedia('(hover: hover)').matches) {
+  leapBtn.addEventListener('mouseenter', () => { leapLabel.textContent = 'Hold to leap'; });
+  leapBtn.addEventListener('mouseleave', () => { if (!leapHolding) leapLabel.textContent = LEAP_TEXT; });
+}
 
 /* the fixed logo turns light while it is over the dark clients band */
 const lastEl = document.querySelector('.last');
@@ -1024,7 +1113,7 @@ form.addEventListener('submit', async e => {
   if (data.botcheck) return;
   if (!WEB3FORMS_KEY) {
     const body = `${data.message}\n\n— ${data.name}${data.role ? ', ' + data.role : ''}${data.organisation ? ', ' + data.organisation : ''}\n${data.email}`;
-    location.href = 'mailto:info@plumcat.com?subject=' + encodeURIComponent('Hello from ' + data.name) + '&body=' + encodeURIComponent(body);
+    location.href = 'mailto:info@plumcatstudio.com?subject=' + encodeURIComponent('Hello from ' + data.name) + '&body=' + encodeURIComponent(body);
     return;
   }
   sendBtn.disabled = true; sendBtn.textContent = 'SENDING…'; setStatus('');
@@ -1036,7 +1125,7 @@ form.addEventListener('submit', async e => {
     form.reset(); setStatus('Thanks! We’ll get back to you soon.', 'ok'); sendBtn.textContent = 'SENT';
     setTimeout(() => { sendBtn.textContent = 'SEND'; sendBtn.disabled = false; }, 4000);
   } catch (err) {
-    setStatus('Something went wrong. Write to us at info@plumcat.com', 'bad');
+    setStatus('Something went wrong. Write to us at info@plumcatstudio.com', 'bad');
     sendBtn.textContent = 'SEND'; sendBtn.disabled = false;
   }
 });
