@@ -367,7 +367,7 @@ html.is-loading{overflow:hidden}
       </figure>
 
       <div class="dots" id="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
-      <!-- the shape: normally drawn in WebGL: assets/shape-mask (video, the turning outline) over assets/shape-picture (still),
+      <!-- the shape: normally drawn in WebGL: assets/shape-mask (video, the turning outline) over assets/shape-picture2 (still),
            so the picture can soften while the quote runs. This baked video is the fallback (no WebGL2) -->
       <video class="shape3d" id="shape3d" muted loop playsinline preload="none" data-rate=".5" poster="assets/shape-fallback-poster.jpg" aria-hidden="true">
         <source src="assets/shape-fallback.webm" type="video/webm">
@@ -888,7 +888,7 @@ const shapeFx = (() => {
   };
   const mv = mk('shape-mask', '.5'), pic = new Image();
   let picUp = false;   // the picture goes to the GPU once
-  heroReady.then(() => { pic.src = 'assets/shape-picture.webp'; });
+  heroReady.then(() => { pic.src = 'assets/shape-picture2.webp'; });
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
   let tm, tf, uFs, uOff, uBlur;
   const build = () => {
