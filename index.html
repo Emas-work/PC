@@ -8,22 +8,24 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/power-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
 <style>
 /*
   VOICE   Plumcat studio site, built from the Figma "website" frame (1440 artboard).
   IDEA    A phenakistiscope without the disc: a ring of pixel cats you scroll or grab to spin; they come alive.
   PICTURE Fabric photo + live grain; a ring of leaping pixel cats around the headline, the purple cat on top.
   COLOUR  Ink #15151b, white, grey #7e7e8e, accent #5b19ff.
-  TYPE    Power Grotesk (headline; Archivo Expanded as fallback), JetBrains Mono, Space Grotesk (wordmark).
+  TYPE    Power Grotesk Bold (headline, quote; self-hosted), JetBrains Mono, Space Grotesk (wordmark).
 */
+@font-face{font-family:"Power Grotesk";src:url("assets/fonts/power-grotesk-bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{
   color-scheme:light;
   --ink:#15151b; --paper:#f2f2f7; --muted:#7e7e8e; --accent:#5b19ff; --accent-hover:#9f79ff; --accent-press:#15151b;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --display:"Power Grotesk","Power Grotesk Trial","Archivo",system-ui,sans-serif;
+  --display:"Power Grotesk",system-ui,sans-serif;
   --ease-out:cubic-bezier(.16,1,.3,1);
   /* --u = 1px at the 1440x900 Figma frame; the hero grows with the screen (limited by its height), up to 1.6x */
   --u:clamp(.55px,min(.069444vw,.11111vh),1.6px);
@@ -84,7 +86,7 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .frame{position:absolute;z-index:3;left:50%;top:50%;width:calc(1440 * var(--u));height:calc(900 * var(--u));translate:-50% -50%;pointer-events:none}
 .frame>*{pointer-events:auto}
 .headline{position:absolute;left:0;right:0;top:calc(440 * var(--u));margin:0;text-align:center;color:var(--ink);
-  font-family:var(--display);font-weight:700;font-stretch:125%;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none;
+  font-family:var(--display);font-weight:700;font-size:calc(50 * var(--u));line-height:1;letter-spacing:0;filter:url(#hgrain);pointer-events:none;
   padding:.35em 0;margin:-.35em 0}   /* room for the descenders: Safari cuts the blur at the box */
 .headline span{display:block;white-space:nowrap}
 .cta{position:absolute;left:50%;top:calc(566 * var(--u));translate:-50% 0;display:inline-flex;align-items:center;justify-content:center;
@@ -139,7 +141,7 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .q-layer{position:absolute;inset:0}
 .q-layer.sharp{-webkit-mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%);mask:linear-gradient(90deg,transparent 0,#000 3.5%,#000 76%,transparent 94%)}
 .q-layer.soft{filter:blur(3.3px);-webkit-mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%);mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%)}
-.quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-stretch:125%;font-size:var(--qs);line-height:1.1;color:#fff;
+.quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:var(--qs);line-height:1.1;color:#fff;
   will-change:transform}
 .author{display:flex;align-items:center;gap:22px;margin:43px 0 0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:#c7c7f9}
 .author .ava{width:29px;height:29px;flex:none;background:var(--accent);overflow:hidden}
