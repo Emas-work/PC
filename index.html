@@ -364,7 +364,7 @@ html.is-loading{overflow:hidden}
       </figure>
 
       <div class="dots" id="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
-      <!-- the shape: normally drawn in WebGL: assets/shape-mask (video, the turning outline) over assets/shape-picture (still),
+      <!-- the shape: normally drawn in WebGL: assets/shape-mask (video, the turning outline) over assets/shape-picture-tall (still),
            so the picture can sit deeper than the outline and soften while the quote runs. This baked video is the fallback (no WebGL2) -->
       <video class="shape3d" id="shape3d" muted loop playsinline preload="none" data-rate=".5" poster="assets/shape-fallback-poster.jpg" aria-hidden="true">
         <source src="assets/shape-fallback.webm" type="video/webm">
@@ -885,7 +885,7 @@ const shapeFx = (() => {
   };
   const mv = mk('shape-mask', '.5'), pic = new Image();
   let picUp = false;   // the picture goes to the GPU once
-  heroReady.then(() => { pic.src = 'assets/shape-picture.webp'; });
+  heroReady.then(() => { pic.src = 'assets/shape-picture-tall.webp'; });
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
   let tm, tf, uFs, uOff, uBlur;
   const build = () => {
@@ -927,8 +927,8 @@ void main(){
   return true;
   };
   if (!build()) { c.replaceWith(v); mv.remove(); band.classList.remove('gl-shape'); return null; }
-  /* the picture is 1760×1440: show 84% of its height at the outline's 1120×960 proportions, the rest is room to drift */
-  const FS = [.84 * (1440 / 1760) * (1120 / 960), .84];
+  /* the picture is 1440×2560: 98% of its width in the outline's 1120×960 proportions; the spare height is room for the parallax */
+  const FS = [.98, .98 * (1440 / 2560) * (960 / 1120)], DRIFT = .16;   // DRIFT: how far it moves each way, as a share of its height
   const size = () => { const d = Math.min(2, devicePixelRatio || 1); c.width = Math.max(2, Math.round(c.clientWidth * d)); c.height = Math.max(2, Math.round(c.clientHeight * d)); gl.viewport(0, 0, c.width, c.height); };
   new ResizeObserver(size).observe(c); size();
   /* phones drop the GPU context of a page in the background: take it back and rebuild */
@@ -944,10 +944,9 @@ void main(){
     if (mv.readyState < 2 || !pic.complete || !pic.naturalWidth) return;
     if (!picUp) { up(tf, 1, pic); gl.generateMipmap(gl.TEXTURE_2D); picUp = true; }
     up(tm, 0, mv);
-    /* depth: the picture stays behind while the outline slides (sy), and drifts against the quote */
-    const h = c.clientHeight || 1, mY = (1 - FS[1]) / 2 - .005, mX = (1 - FS[0]) / 2 - .005;
-    const oy = Math.max(-mY, Math.min(mY, -.28 * sy / h * FS[1])), ox = Math.max(-mX, Math.min(mX, (qTravel ? qx / qTravel - .5 : 0) * 2 * mX));
-    gl.uniform2f(uFs, FS[0], FS[1]); gl.uniform2f(uOff, ox, oy); gl.uniform1f(uBlur, blur);
+    /* depth, up-down only: the picture slides down inside the outline with the scroll, through the quote and the slide out */
+    const slid = Math.min(1, Math.max(0, sy / (innerHeight * .62 + 30 * uPx()))), p = .6 * (qTravel ? qx / qTravel : 0) + .4 * slid;
+    gl.uniform2f(uFs, FS[0], FS[1]); gl.uniform2f(uOff, 0, DRIFT * (1 - 2 * p)); gl.uniform1f(uBlur, blur);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   return {vids: [mv], start() { if (!run) { run = true; requestAnimationFrame(loop); } }, stop() { run = false; }};
