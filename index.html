@@ -154,10 +154,10 @@ main{position:relative;z-index:2}   /* the rest of the page slides over the fixe
 .q-layer.soft{filter:blur(3.3px);-webkit-mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%);mask:linear-gradient(90deg,transparent 66%,#000 82%,transparent 100%)}
 .quote{position:absolute;left:48px;top:0;margin:0;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:var(--qs);line-height:1.1;color:#fff;
   will-change:transform}
-.author{display:flex;align-items:center;gap:22px;margin:43px 0 0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:#c7c7f9}
+.author{display:flex;align-items:center;gap:22px;margin:43px 0 0;font:400 12px/1.2 var(--mono);letter-spacing:.015em;color:#fff}
 .author .ava{width:29px;height:29px;flex:none;background:var(--accent);overflow:hidden}
 .author .ava img{display:block;width:100%;height:100%;object-fit:cover}
-.author b{display:inline-block;width:3px;height:3px;margin:0 6px 2px;background:#c7c7f9;vertical-align:middle}
+.author b{display:inline-block;width:3px;height:3px;margin:0 6px 2px;background:#fff;vertical-align:middle}
 .dots i{position:absolute;z-index:1;width:10px;height:10px;background:var(--accent);opacity:0}
 .dots .d1{left:calc(50% + 571 * var(--u));top:calc(93 * var(--u))}
 .dots .d2{left:calc(50% - 606 * var(--u));top:calc(252 * var(--u))}
@@ -364,11 +364,11 @@ html.is-loading{overflow:hidden}
       </figure>
 
       <div class="dots" id="dots" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
-      <!-- the shape: normally drawn in WebGL from two videos (assets/shape-mask = the turning outline, assets/shape-fill = the footage in brand violet),
-           so the footage can sit deeper than the outline and soften while the quote runs. This baked video is the fallback (no WebGL2) -->
-      <video class="shape3d" id="shape3d" muted loop playsinline preload="none" poster="assets/shape-dg-violet-poster.jpg" aria-hidden="true">
-        <source src="assets/shape-dg-violet.webm" type="video/webm">
-        <source src="assets/shape-dg-violet.mp4" type="video/mp4">
+      <!-- the shape: normally drawn in WebGL: assets/shape-mask (video, the turning outline) over assets/shape-picture (still),
+           so the picture can sit deeper than the outline and soften while the quote runs. This baked video is the fallback (no WebGL2) -->
+      <video class="shape3d" id="shape3d" muted loop playsinline preload="none" data-rate=".5" poster="assets/shape-fallback-poster.jpg" aria-hidden="true">
+        <source src="assets/shape-fallback.webm" type="video/webm">
+        <source src="assets/shape-fallback.mp4" type="video/mp4">
       </video>
     </div>
   </section>
@@ -865,7 +865,7 @@ function textFx(bandTop) {
 }
 
 /* clients + testimonial: the section stays put while the quote slides left with the scroll, then the page moves on */
-/* the shape in WebGL2: outline (mask video) × footage (fill video). The footage moves less than the outline (depth) and
+/* the shape in WebGL2: outline (mask video) × picture (still). The picture moves less than the outline (depth) and
    is a little soft while the quote is running, sharp again from the pause on. No WebGL2: the baked video; reduced motion: its still. */
 let shapeBlur = 1;
 const shapeFx = (() => {
@@ -883,7 +883,9 @@ const shapeFx = (() => {
     e.innerHTML = `<source src="assets/${name}.webm" type="video/webm"><source src="assets/${name}.mp4" type="video/mp4">`;
     c.parentNode.appendChild(e); return e;
   };
-  const mv = mk('shape-mask', '.5'), fv = mk('shape-fill', '1');
+  const mv = mk('shape-mask', '.5'), pic = new Image();
+  let picUp = false;   // the picture goes to the GPU once
+  heroReady.then(() => { pic.src = 'assets/shape-picture.webp'; });
   const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
   let tm, tf, uFs, uOff, uBlur;
   const build = () => {
@@ -919,35 +921,36 @@ void main(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; };
-  tm = tex(0, false); tf = tex(1, true);
+  tm = tex(0, false); tf = tex(1, true); picUp = false;
   gl.uniform1i(gl.getUniformLocation(pr, 'M'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'F'), 1);
   uFs = gl.getUniformLocation(pr, 'fs'); uOff = gl.getUniformLocation(pr, 'off'); uBlur = gl.getUniformLocation(pr, 'blur');
   return true;
   };
-  if (!build()) { c.replaceWith(v); mv.remove(); fv.remove(); band.classList.remove('gl-shape'); return null; }
-  /* the fill is 840×1020 for a 1120×960 outline: show 90% of its width, so it has room to drift both ways */
-  const ZOOM = .9, FS = [ZOOM, ZOOM * (960 / 1120) * (840 / 1020)];
+  if (!build()) { c.replaceWith(v); mv.remove(); band.classList.remove('gl-shape'); return null; }
+  /* the picture is 1760×1440: show 84% of its height at the outline's 1120×960 proportions, the rest is room to drift */
+  const FS = [.84 * (1440 / 1760) * (1120 / 960), .84];
   const size = () => { const d = Math.min(2, devicePixelRatio || 1); c.width = Math.max(2, Math.round(c.clientWidth * d)); c.height = Math.max(2, Math.round(c.clientHeight * d)); gl.viewport(0, 0, c.width, c.height); };
   new ResizeObserver(size).observe(c); size();
   /* phones drop the GPU context of a page in the background: take it back and rebuild */
   c.addEventListener('webglcontextlost', e => e.preventDefault());
   c.addEventListener('webglcontextrestored', () => { if (build()) size(); });
   let run = false, last = 0, blur = 1;
-  const up = (t, unit, e, mip) => { if (e.readyState < 2) return false; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, e); if (mip) gl.generateMipmap(gl.TEXTURE_2D); return true; };
+  const up = (t, unit, e) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, e); };
   const loop = t => {
     if (!run) return; requestAnimationFrame(loop);
     if (gl.isContextLost()) return;
     const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
     blur += (shapeBlur - blur) * (1 - Math.exp(-4 * dt));
-    if (!(up(tm, 0, mv, false) & up(tf, 1, fv, true))) return;
-    /* depth: the footage stays behind while the outline slides (sy), and drifts against the quote */
+    if (mv.readyState < 2 || !pic.complete || !pic.naturalWidth) return;
+    if (!picUp) { up(tf, 1, pic); gl.generateMipmap(gl.TEXTURE_2D); picUp = true; }
+    up(tm, 0, mv);
+    /* depth: the picture stays behind while the outline slides (sy), and drifts against the quote */
     const h = c.clientHeight || 1, mY = (1 - FS[1]) / 2 - .005, mX = (1 - FS[0]) / 2 - .005;
     const oy = Math.max(-mY, Math.min(mY, -.28 * sy / h * FS[1])), ox = Math.max(-mX, Math.min(mX, (qTravel ? qx / qTravel - .5 : 0) * 2 * mX));
     gl.uniform2f(uFs, FS[0], FS[1]); gl.uniform2f(uOff, ox, oy); gl.uniform1f(uBlur, blur);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
-  return {vids: [mv, fv], start() { if (!run) { run = true; requestAnimationFrame(loop); } }, stop() { run = false; }};
+  return {vids: [mv], start() { if (!run) { run = true; requestAnimationFrame(loop); } }, stop() { run = false; }};
 })();
 const qwin = $('#quote-window'), quotes = [...qwin.querySelectorAll('.quote')], shape = $('#shape3d');
 /* after the quote: a short hold; the shape starts sliding down and keeps going while the contact section comes up */
@@ -1018,11 +1021,11 @@ addEventListener('scroll', bandScroll, {passive: true});
 addEventListener('resize', bandLayout);
 document.fonts && document.fonts.ready.then(bandLayout);
 bandLayout();
-/* the videos only play while the shape can be seen (the outline at half speed) */
+/* the shape only turns while it can be seen (at half speed) */
 {
   const vids = shapeFx ? shapeFx.vids : [shape];
   for (const v of vids) { const slow = () => { v.playbackRate = +v.dataset.rate || 1; }; slow(); v.addEventListener('loadedmetadata', slow); v.addEventListener('play', slow); }
-  /* they start downloading once the hero is ready, so they don't slow it down */
+  /* it starts downloading once the hero is ready, so it doesn't slow it down */
   if (!reduce) heroReady.then(() => { for (const v of vids) v.preload = 'auto'; });
   new IntersectionObserver(es => {
     const on = es[0].isIntersecting && !reduce;
